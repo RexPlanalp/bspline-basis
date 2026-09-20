@@ -1,4 +1,4 @@
-use super::scalar::BSplineScalar;
+use super::BSplineScalar;
 
 impl BSplineScalar for f64 {
     fn from_usize(i: usize) -> Self {

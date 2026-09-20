@@ -1,4 +1,4 @@
-use super::scalar::BSplineScalar;
+use super::BSplineScalar;
 
 use num_complex::Complex64;
 
