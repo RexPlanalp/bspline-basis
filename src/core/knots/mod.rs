@@ -1,3 +1,4 @@
+#[allow(dead_code)]
 pub fn build_linear_knots(start: f64, end: f64, n_knots: usize, multiplicity: usize) -> Vec<f64> {
     let n_internal = n_knots - 2 * (multiplicity - 1);
     let step = (end - start) / ((n_internal - 1) as f64);
