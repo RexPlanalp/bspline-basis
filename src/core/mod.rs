@@ -1,2 +1,2 @@
-mod knots;
-pub mod scalar;
+pub(crate) mod knots;
+pub(crate) mod scalar;

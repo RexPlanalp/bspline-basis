@@ -1,4 +1,4 @@
-use core::ops::{Add, Div, Mul, Sub};
+use ::core::ops::{Add, Div, Mul, Sub};
 use num_traits::{One, Zero};
 
 pub trait BSplineScalar:

@@ -1,4 +1,4 @@
-use super::builders::build_linear_knots;
+use super::build_linear_knots;
 #[test]
 fn builds_linear_knots_with_multiplicity_one() {
     let knots = build_linear_knots(0.0, 1.0, 5, 1);
