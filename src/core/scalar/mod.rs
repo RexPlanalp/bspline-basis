@@ -10,18 +10,17 @@ pub trait BSplineScalar:
     + Mul<Output = Self>
     + Div<Output = Self>
     + PartialEq
+{
+    fn from_usize(i: usize) -> Self;
+    fn from_f64(f: f64) -> Self;
+    fn real(self) -> f64;
+    fn imag(self) -> f64;
+    fn conj(self) -> Self;
+    fn mag(self) -> f64;
+}
 
-    {
-        fn from_usize(i: usize) -> Self;
-        fn from_f64(f: f64) -> Self;
-        fn real(self) -> f64;
-        fn imag(self) -> f64;
-        fn conj(self) -> Self;
-        fn mag(self) -> f64;
-    }
-
-mod real;
 mod complex;
+mod real;
 
 #[cfg(test)]
 mod tests;
