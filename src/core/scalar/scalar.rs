@@ -17,5 +17,5 @@ pub trait BSplineScalar:
         fn real(self) -> f64;
         fn imag(self) -> f64;
         fn conj(self) -> Self;
-        fn mag(self) -> Self;
+        fn mag(self) -> f64;
     }
