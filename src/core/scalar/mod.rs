@@ -22,3 +22,6 @@ pub trait BSplineScalar:
 
 mod real;
 mod complex;
+
+#[cfg(test)]
+mod tests;
