@@ -2,16 +2,11 @@ use crate::KnotVectorError;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum BSplineBasisError {
-    InvalidOrder {
-        order: usize
-    },
-    
-    TooFewKnots {
-        n_knots: usize,
-        order: usize
-    },
+    InvalidOrder { order: usize },
 
-    KnotVector(KnotVectorError)
+    TooFewKnots { n_knots: usize, order: usize },
+
+    KnotVector(KnotVectorError),
 }
 
 impl From<KnotVectorError> for BSplineBasisError {
