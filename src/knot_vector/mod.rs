@@ -46,6 +46,10 @@ impl<S: BSplineScalar> KnotVector<S> {
         }
         Ok(())
     }
+
+    pub fn as_slice(&self) -> &[S] {
+        self.knots.as_slice()
+    }
 }
 
 impl KnotVector<Complex64> {
