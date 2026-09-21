@@ -1,6 +1,7 @@
 use crate::BSplineScalar;
 use num_complex::Complex64;
 use std::f64::consts::PI;
+#[derive(Debug)]
 pub struct KnotVector<S>
 where
     S: BSplineScalar,
@@ -85,3 +86,6 @@ impl KnotVector<Complex64> {
 mod error;
 
 pub use error::KnotVectorError;
+
+#[cfg(test)]
+mod tests;
