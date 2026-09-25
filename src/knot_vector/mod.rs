@@ -53,6 +53,10 @@ impl<T: Transformation> KnotVector<T> {
     pub fn as_slice(&self) -> &[T::Output] {
         self.knots.as_slice()
     }
+
+    pub fn map(&self, x: f64) -> T::Output {
+        self.transform.map(x)
+    }
 }
 
 impl KnotVector<Ecs> {

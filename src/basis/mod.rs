@@ -36,6 +36,14 @@ where
         }
         Ok(())
     }
+
+    pub fn b(&self, i: usize, x: f64) -> T::Output {
+        crate::core::evaluation::b(i, self.knot_vector.map(x), self.knots(), self.degree())
+    }
+
+    pub fn db(&self, i: usize, x: f64) -> T::Output {
+        crate::core::evaluation::db(i, self.knot_vector.map(x), self.knots(), self.degree())
+    }
 }
 
 impl BSplineBasis<Identity> {
