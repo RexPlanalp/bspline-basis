@@ -1,16 +1,18 @@
 use crate::BSplineScalar;
 use num_complex::Complex64;
 use std::f64::consts::PI;
+use transform::{Ecs, Identity, Transformation};
 #[derive(Debug)]
-pub struct KnotVector<S>
+pub struct KnotVector<T>
 where
-    S: BSplineScalar,
+    T: Transformation,
 {
     #[allow(dead_code)]
-    knots: Vec<S>,
+    knots: Vec<T::Output>,
+    transform: T,
 }
 
-impl KnotVector<f64> {
+impl KnotVector<Identity> {
     pub fn new(
         start: f64,
         end: f64,
@@ -21,11 +23,14 @@ impl KnotVector<f64> {
 
         let knots = crate::core::knots::build_linear_knots(start, end, n_knots, multiplicity);
 
-        Ok(Self { knots })
+        Ok(Self {
+            knots,
+            transform: Identity,
+        })
     }
 }
 
-impl<S: BSplineScalar> KnotVector<S> {
+impl<T: Transformation> KnotVector<T> {
     fn validate_common(
         start: f64,
         end: f64,
@@ -47,12 +52,12 @@ impl<S: BSplineScalar> KnotVector<S> {
         Ok(())
     }
 
-    pub fn as_slice(&self) -> &[S] {
+    pub fn as_slice(&self) -> &[T::Output] {
         self.knots.as_slice()
     }
 }
 
-impl KnotVector<Complex64> {
+impl KnotVector<Ecs> {
     fn validate_ecs(start: f64, end: f64, r0: f64, eta: f64) -> Result<(), KnotVectorError> {
         if r0 > end || r0 < start || !r0.is_finite() {
             return Err(KnotVectorError::InvalidR0 { r0 });
@@ -76,18 +81,22 @@ impl KnotVector<Complex64> {
 
         let real_knots = crate::core::knots::build_linear_knots(start, end, n_knots, multiplicity);
 
-        let snapped_r0 = crate::core::knots::snap_r0(&real_knots, r0);
+        let r0 = crate::core::knots::snap_r0(&real_knots, r0);
 
         let knots: Vec<Complex64> = real_knots
             .iter()
-            .map(|x| crate::core::knots::ecs_x(*x, snapped_r0, eta))
+            .map(|x| crate::core::knots::ecs_x(*x, r0, eta))
             .collect();
 
-        Ok(Self { knots })
+        Ok(Self {
+            knots,
+            transform: Ecs { r0, eta },
+        })
     }
 }
 
 mod error;
+pub mod transform;
 
 pub use error::KnotVectorError;
 

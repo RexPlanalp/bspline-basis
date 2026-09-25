@@ -1,6 +1,6 @@
 use super::{BSplineBasis, error::BSplineBasisError};
-
 use crate::KnotVectorError;
+use crate::knot_vector::transform::{Ecs, Identity, Transformation};
 use num_complex::Complex64;
 use std::f64::consts::PI;
 
@@ -19,7 +19,7 @@ fn assert_slice_close(actual: &[f64], expected: &[f64]) {
 
 #[test]
 fn real_basis_constructs_successfully() {
-    let basis = BSplineBasis::<f64>::new(4, 2, 0.0, 3.0).unwrap();
+    let basis = BSplineBasis::<Identity>::new(4, 2, 0.0, 3.0).unwrap();
 
     assert_eq!(basis.n_basis(), 4);
     assert_eq!(basis.order(), 2);
@@ -31,21 +31,21 @@ fn real_basis_has_expected_number_of_knots() {
     let n_basis = 4;
     let order = 2;
 
-    let basis = BSplineBasis::<f64>::new(n_basis, order, 0.0, 3.0).unwrap();
+    let basis = BSplineBasis::<Identity>::new(n_basis, order, 0.0, 3.0).unwrap();
 
     assert_eq!(basis.knots().len(), n_basis + order);
 }
 
 #[test]
 fn real_basis_returns_expected_knots() {
-    let basis = BSplineBasis::<f64>::new(4, 2, 0.0, 3.0).unwrap();
+    let basis = BSplineBasis::<Identity>::new(4, 2, 0.0, 3.0).unwrap();
 
     assert_slice_close(basis.knots(), &[0.0, 0.6, 1.2, 1.8, 2.4, 3.0]);
 }
 
 #[test]
 fn basis_rejects_zero_order() {
-    let result = BSplineBasis::<f64>::new(4, 0, 0.0, 3.0);
+    let result = BSplineBasis::<Identity>::new(4, 0, 0.0, 3.0);
 
     assert_eq!(
         result.unwrap_err(),
@@ -55,7 +55,7 @@ fn basis_rejects_zero_order() {
 
 #[test]
 fn order_one_currently_produces_invalid_multiplicity() {
-    let result = BSplineBasis::<f64>::new(4, 1, 0.0, 3.0);
+    let result = BSplineBasis::<Identity>::new(4, 1, 0.0, 3.0);
 
     assert_eq!(
         result.unwrap_err(),
@@ -65,7 +65,7 @@ fn order_one_currently_produces_invalid_multiplicity() {
 
 #[test]
 fn real_basis_propagates_invalid_knot_range() {
-    let result = BSplineBasis::<f64>::new(4, 2, 3.0, 0.0);
+    let result = BSplineBasis::<Identity>::new(4, 2, 3.0, 0.0);
 
     assert_eq!(
         result.unwrap_err(),
@@ -78,7 +78,7 @@ fn real_basis_propagates_invalid_knot_range() {
 
 #[test]
 fn real_basis_propagates_non_finite_start() {
-    let result = BSplineBasis::<f64>::new(4, 2, f64::NAN, 3.0);
+    let result = BSplineBasis::<Identity>::new(4, 2, f64::NAN, 3.0);
 
     assert!(matches!(
         result,
@@ -90,7 +90,7 @@ fn real_basis_propagates_non_finite_start() {
 
 #[test]
 fn complex_basis_constructs_successfully() {
-    let basis = BSplineBasis::<Complex64>::new(4, 2, 0.0, 3.0, 1.0, PI / 4.0).unwrap();
+    let basis = BSplineBasis::<Ecs>::new(4, 2, 0.0, 3.0, 1.0, PI / 4.0).unwrap();
 
     assert_eq!(basis.n_basis(), 4);
     assert_eq!(basis.order(), 2);
@@ -100,14 +100,14 @@ fn complex_basis_constructs_successfully() {
 
 #[test]
 fn complex_basis_contains_complex_knots_after_r0() {
-    let basis = BSplineBasis::<Complex64>::new(4, 2, 0.0, 3.0, 1.0, PI / 4.0).unwrap();
+    let basis = BSplineBasis::<Ecs>::new(4, 2, 0.0, 3.0, 1.0, PI / 4.0).unwrap();
 
     assert!(basis.knots().iter().any(|knot| knot.im.abs() > TOL));
 }
 
 #[test]
 fn complex_basis_propagates_invalid_r0_below_start() {
-    let result = BSplineBasis::<Complex64>::new(4, 2, 0.0, 3.0, -0.1, PI / 4.0);
+    let result = BSplineBasis::<Ecs>::new(4, 2, 0.0, 3.0, -0.1, PI / 4.0);
 
     assert_eq!(
         result.unwrap_err(),
@@ -117,7 +117,7 @@ fn complex_basis_propagates_invalid_r0_below_start() {
 
 #[test]
 fn complex_basis_propagates_invalid_r0_above_end() {
-    let result = BSplineBasis::<Complex64>::new(4, 2, 0.0, 3.0, 3.1, PI / 4.0);
+    let result = BSplineBasis::<Ecs>::new(4, 2, 0.0, 3.0, 3.1, PI / 4.0);
 
     assert_eq!(
         result.unwrap_err(),
@@ -127,7 +127,7 @@ fn complex_basis_propagates_invalid_r0_above_end() {
 
 #[test]
 fn complex_basis_propagates_zero_eta() {
-    let result = BSplineBasis::<Complex64>::new(4, 2, 0.0, 3.0, 1.0, 0.0);
+    let result = BSplineBasis::<Ecs>::new(4, 2, 0.0, 3.0, 1.0, 0.0);
 
     assert_eq!(
         result.unwrap_err(),
@@ -137,7 +137,7 @@ fn complex_basis_propagates_zero_eta() {
 
 #[test]
 fn complex_basis_propagates_eta_equal_to_pi_over_two() {
-    let result = BSplineBasis::<Complex64>::new(4, 2, 0.0, 3.0, 1.0, PI / 2.0);
+    let result = BSplineBasis::<Ecs>::new(4, 2, 0.0, 3.0, 1.0, PI / 2.0);
 
     assert_eq!(
         result.unwrap_err(),
@@ -147,7 +147,7 @@ fn complex_basis_propagates_eta_equal_to_pi_over_two() {
 
 #[test]
 fn complex_basis_propagates_non_finite_eta() {
-    let result = BSplineBasis::<Complex64>::new(4, 2, 0.0, 3.0, 1.0, f64::NAN);
+    let result = BSplineBasis::<Ecs>::new(4, 2, 0.0, 3.0, 1.0, f64::NAN);
 
     assert!(matches!(
         result,
@@ -159,7 +159,7 @@ fn complex_basis_propagates_non_finite_eta() {
 
 #[test]
 fn constructor_currently_uses_n_basis_plus_order_for_knot_count() {
-    let basis = BSplineBasis::<f64>::new(5, 3, 0.0, 4.0).unwrap();
+    let basis = BSplineBasis::<Identity>::new(5, 3, 0.0, 4.0).unwrap();
 
     assert_eq!(basis.knots().len(), 8);
 }
