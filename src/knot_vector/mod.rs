@@ -1,7 +1,5 @@
-use crate::BSplineScalar;
 use num_complex::Complex64;
 use std::f64::consts::PI;
-use transform::{Ecs, Identity, Transformation};
 #[derive(Debug)]
 pub struct KnotVector<T>
 where
@@ -96,9 +94,10 @@ impl KnotVector<Ecs> {
 }
 
 mod error;
-pub mod transform;
+mod transform;
 
 pub use error::KnotVectorError;
+pub use transform::{Ecs, Identity, Transformation};
 
 #[cfg(test)]
 mod tests;

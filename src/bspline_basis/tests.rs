@@ -1,7 +1,6 @@
 use super::{BSplineBasis, error::BSplineBasisError};
 use crate::KnotVectorError;
-use crate::knot_vector::transform::{Ecs, Identity, Transformation};
-use num_complex::Complex64;
+use crate::knot_vector::{Ecs, Identity};
 use std::f64::consts::PI;
 
 const TOL: f64 = 1e-12;

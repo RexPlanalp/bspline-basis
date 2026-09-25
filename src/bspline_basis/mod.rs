@@ -1,6 +1,5 @@
-use crate::knot_vector::transform::{Ecs, Identity, Transformation};
-use crate::{BSplineScalar, KnotVector};
-use num_complex::Complex64;
+use crate::KnotVector;
+use crate::knot_vector::{Ecs, Identity, Transformation};
 #[derive(Debug)]
 pub struct BSplineBasis<T>
 where
