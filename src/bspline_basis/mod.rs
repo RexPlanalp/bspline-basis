@@ -45,9 +45,7 @@ impl BSplineBasis<f64> {
         n_basis: usize,
         order: usize,
         start: f64,
-        end: f64,
-        n_knots: usize,
-        multiplicity: usize,
+        end: f64
     ) -> Result<Self, BSplineBasisError> {
         Self::validate(order)?;
 
@@ -67,8 +65,6 @@ impl BSplineBasis<Complex64> {
         order: usize,
         start: f64,
         end: f64,
-        n_knots: usize,
-        multiplicity: usize,
         r0: f64,
         eta: f64,
     ) -> Result<Self, BSplineBasisError> {
