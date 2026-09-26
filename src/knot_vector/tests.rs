@@ -1,4 +1,4 @@
-use super::{Ecs, Identity, Transformation};
+use super::{Ecs, Identity};
 use super::{KnotVector, KnotVectorError};
 
 use num_complex::Complex64;
