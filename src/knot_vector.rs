@@ -8,6 +8,7 @@ where
     #[allow(dead_code)]
     knots: Vec<T::Output>,
     transform: T,
+    unmapped_bounds: (f64, f64)
 }
 
 impl KnotVector<Identity> {
@@ -24,6 +25,7 @@ impl KnotVector<Identity> {
         Ok(Self {
             knots,
             transform: Identity,
+            unmapped_bounds: (start, end)
         })
     }
 }
@@ -56,6 +58,10 @@ impl<T: Transformation> KnotVector<T> {
 
     pub fn map(&self, x: f64) -> T::Output {
         self.transform.map(x)
+    }
+
+    pub fn unmapped_bounds(&self) -> (f64, f64) {
+        self.unmapped_bounds
     }
 }
 
@@ -95,6 +101,7 @@ impl KnotVector<Ecs> {
         Ok(Self {
             knots,
             transform: Ecs { r0, eta },
+            unmapped_bounds: (start, end)
         })
     }
 }
