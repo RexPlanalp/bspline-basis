@@ -1,4 +1,4 @@
-use super::{Ecs, Identity};
+use super::{Ecs, Identity, Transformation};
 use super::{KnotVector, KnotVectorError};
 
 use num_complex::Complex64;
@@ -100,11 +100,13 @@ fn complex_knot_vector_constructs_valid_ecs_knots() {
 
     let real_knots = crate::core::build_linear_knots(start, end, n_knots, multiplicity);
 
-    let snapped_r0 = crate::core::snap_r0(&real_knots, r0);
+    let r0 = crate::core::snap(&real_knots, r0);
+
+    let transform = Ecs{r0, eta};
 
     let expected: Vec<Complex64> = real_knots
         .iter()
-        .map(|x| crate::core::ecs_x(*x, snapped_r0, eta))
+        .map(|x| transform.map(*x))
         .collect();
 
     assert_eq!(knot_vector.knots, expected);

@@ -83,11 +83,13 @@ impl KnotVector<Ecs> {
 
         let real_knots = crate::core::build_linear_knots(start, end, n_knots, multiplicity);
 
-        let r0 = crate::core::snap_r0(&real_knots, r0);
+        let r0 = crate::core::snap(&real_knots, r0);
+
+        let transform = Ecs{r0, eta};
 
         let knots: Vec<Complex64> = real_knots
             .iter()
-            .map(|x| crate::core::ecs_x(*x, r0, eta))
+            .map(|x| transform.map(*x))
             .collect();
 
         Ok(Self {

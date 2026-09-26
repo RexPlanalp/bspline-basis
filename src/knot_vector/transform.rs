@@ -14,6 +14,16 @@ pub struct Ecs {
     pub eta: f64,
 }
 
+impl Ecs {
+    pub fn ecs_x(&self, x: f64) -> Complex64 {
+        if x < self.r0 {
+            Complex64::from(x)
+        } else {
+            self.r0 + (x - self.r0) * Complex64::new(0.0, self.eta).exp()
+        }
+    }
+}
+
 impl Transformation for Identity {
     type Output = f64;
 
@@ -26,6 +36,6 @@ impl Transformation for Ecs {
     type Output = Complex64;
 
     fn map(&self, x: f64) -> Self::Output {
-        crate::core::ecs_x(x, self.r0, self.eta)
+        self.ecs_x(x)
     }
 }
