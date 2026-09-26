@@ -1,4 +1,4 @@
-use crate::BSplineScalar;
+use crate::core::BSplineScalar;
 
 #[allow(dead_code)]
 pub fn b<S>(i: usize, x: S, knots: &[S], degree: usize) -> S

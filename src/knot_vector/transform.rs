@@ -1,4 +1,4 @@
-use crate::BSplineScalar;
+use crate::core::BSplineScalar;
 use num_complex::Complex64;
 use std::fmt::Debug;
 pub trait Transformation {
@@ -26,6 +26,6 @@ impl Transformation for Ecs {
     type Output = Complex64;
 
     fn map(&self, x: f64) -> Self::Output {
-        crate::core::knots::ecs_x(x, self.r0, self.eta)
+        crate::core::ecs_x(x, self.r0, self.eta)
     }
 }

@@ -98,13 +98,13 @@ fn complex_knot_vector_constructs_valid_ecs_knots() {
 
     let knot_vector = KnotVector::<Ecs>::new(start, end, n_knots, multiplicity, r0, eta).unwrap();
 
-    let real_knots = crate::core::knots::build_linear_knots(start, end, n_knots, multiplicity);
+    let real_knots = crate::core::build_linear_knots(start, end, n_knots, multiplicity);
 
-    let snapped_r0 = crate::core::knots::snap_r0(&real_knots, r0);
+    let snapped_r0 = crate::core::snap_r0(&real_knots, r0);
 
     let expected: Vec<Complex64> = real_knots
         .iter()
-        .map(|x| crate::core::knots::ecs_x(*x, snapped_r0, eta))
+        .map(|x| crate::core::ecs_x(*x, snapped_r0, eta))
         .collect();
 
     assert_eq!(knot_vector.knots, expected);

@@ -19,7 +19,7 @@ impl KnotVector<Identity> {
     ) -> Result<Self, KnotVectorError> {
         Self::validate_common(start, end, n_knots, multiplicity)?;
 
-        let knots = crate::core::knots::build_linear_knots(start, end, n_knots, multiplicity);
+        let knots = crate::core::build_linear_knots(start, end, n_knots, multiplicity);
 
         Ok(Self {
             knots,
@@ -81,13 +81,13 @@ impl KnotVector<Ecs> {
         Self::validate_common(start, end, n_knots, multiplicity)?;
         Self::validate_ecs(start, end, r0, eta)?;
 
-        let real_knots = crate::core::knots::build_linear_knots(start, end, n_knots, multiplicity);
+        let real_knots = crate::core::build_linear_knots(start, end, n_knots, multiplicity);
 
-        let r0 = crate::core::knots::snap_r0(&real_knots, r0);
+        let r0 = crate::core::snap_r0(&real_knots, r0);
 
         let knots: Vec<Complex64> = real_knots
             .iter()
-            .map(|x| crate::core::knots::ecs_x(*x, r0, eta))
+            .map(|x| crate::core::ecs_x(*x, r0, eta))
             .collect();
 
         Ok(Self {
