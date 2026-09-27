@@ -102,12 +102,9 @@ fn complex_knot_vector_constructs_valid_ecs_knots() {
 
     let r0 = crate::core::snap(&real_knots, r0);
 
-    let transform = Ecs{r0, eta};
+    let transform = Ecs { r0, eta };
 
-    let expected: Vec<Complex64> = real_knots
-        .iter()
-        .map(|x| transform.map(*x))
-        .collect();
+    let expected: Vec<Complex64> = real_knots.iter().map(|x| transform.map(*x)).collect();
 
     assert_eq!(knot_vector.knots, expected);
 }

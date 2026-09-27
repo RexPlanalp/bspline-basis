@@ -2,7 +2,11 @@ use crate::KnotVector;
 use crate::knot_vector::{Ecs, Identity, Transformation};
 
 use ndarray::{Array1, Array2};
-use std::{error::Error, fs::{self, File}, path::Path};
+use std::{
+    error::Error,
+    fs::{self, File},
+    path::Path,
+};
 #[derive(Debug)]
 pub struct BSplineBasis<T>
 where
@@ -49,8 +53,8 @@ where
     }
 
     pub fn dump(&self, n_samples: usize) -> Result<(), Box<dyn std::error::Error>>
-    where 
-        T::Output: ndarray_npy::WritableElement
+    where
+        T::Output: ndarray_npy::WritableElement,
     {
         let output_dir = Path::new("output");
         fs::create_dir_all(output_dir)?;
@@ -73,7 +77,7 @@ where
         npz.add_array("positions", &positions)?;
         npz.add_array("basis_values", &basis_values)?;
         npz.add_array("d_basis_values", &d_basis_values)?;
-        npz.add_array("knots", &Array1::from_vec(self.knots().to_vec()))?; 
+        npz.add_array("knots", &Array1::from_vec(self.knots().to_vec()))?;
         npz.finish()?;
 
         Ok(())

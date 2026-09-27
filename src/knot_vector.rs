@@ -8,7 +8,7 @@ where
     #[allow(dead_code)]
     knots: Vec<T::Output>,
     transform: T,
-    unmapped_bounds: (f64, f64)
+    unmapped_bounds: (f64, f64),
 }
 
 impl KnotVector<Identity> {
@@ -25,7 +25,7 @@ impl KnotVector<Identity> {
         Ok(Self {
             knots,
             transform: Identity,
-            unmapped_bounds: (start, end)
+            unmapped_bounds: (start, end),
         })
     }
 }
@@ -91,17 +91,14 @@ impl KnotVector<Ecs> {
 
         let r0 = crate::core::snap(&real_knots, r0);
 
-        let transform = Ecs{r0, eta};
+        let transform = Ecs { r0, eta };
 
-        let knots: Vec<Complex64> = real_knots
-            .iter()
-            .map(|x| transform.map(*x))
-            .collect();
+        let knots: Vec<Complex64> = real_knots.iter().map(|x| transform.map(*x)).collect();
 
         Ok(Self {
             knots,
             transform: Ecs { r0, eta },
-            unmapped_bounds: (start, end)
+            unmapped_bounds: (start, end),
         })
     }
 }
