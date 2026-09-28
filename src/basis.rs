@@ -3,7 +3,6 @@ use crate::knot_vector::{Ecs, Identity, Transformation};
 
 use ndarray::{Array1, Array2};
 use std::{
-    error::Error,
     fs::{self, File},
     path::Path,
 };
