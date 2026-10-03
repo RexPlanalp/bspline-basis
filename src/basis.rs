@@ -92,7 +92,7 @@ impl BSplineBasis<Identity> {
     ) -> Result<Self, BSplineBasisError> {
         Self::validate(order)?;
 
-        let knot_vector = KnotVector::<Identity>::new(start, end, n_basis + order, order - 1)?;
+        let knot_vector = KnotVector::<Identity>::new(start, end, n_basis + order, (order -1).max(1))?;
 
         Ok(Self {
             n_basis,
@@ -113,7 +113,7 @@ impl BSplineBasis<Ecs> {
     ) -> Result<Self, BSplineBasisError> {
         Self::validate(order)?;
 
-        let knot_vector = KnotVector::<Ecs>::new(start, end, n_basis + order, order - 1, r0, eta)?;
+        let knot_vector = KnotVector::<Ecs>::new(start, end, n_basis + order, (order -1).max(1), r0, eta)?;
 
         Ok(Self {
             n_basis,
