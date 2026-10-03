@@ -37,7 +37,7 @@ where
     }
 
     fn validate(order: usize) -> Result<(), BSplineBasisError> {
-        if order < 1 {
+        if order < 1 || 13 < order {
             return Err(BSplineBasisError::InvalidOrder { order });
         }
         Ok(())
