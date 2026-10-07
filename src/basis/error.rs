@@ -26,3 +26,12 @@ impl fmt::Display for BSplineBasisError {
         }
     }
 }
+
+impl std::error::Error for BSplineBasisError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            BSplineBasisError::KnotVector(error) => Some(error),
+            BSplineBasisError::InvalidOrder { order } => None,
+        }
+    }
+}

@@ -37,3 +37,5 @@ impl fmt::Display for KnotVectorError {
         }
     }
 }
+
+impl std::error::Error for KnotVectorError {}
