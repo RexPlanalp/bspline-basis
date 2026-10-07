@@ -17,7 +17,7 @@ fn real_knot_vector_rejects_equal_start_and_end() {
 
     assert_eq!(
         result.unwrap_err(),
-        KnotVectorError::InvalidKnotRage {
+        KnotVectorError::InvalidKnotRange {
             start: 1.0,
             end: 1.0,
         },
@@ -30,7 +30,7 @@ fn real_knot_vector_rejects_start_greater_than_end() {
 
     assert_eq!(
         result.unwrap_err(),
-        KnotVectorError::InvalidKnotRage {
+        KnotVectorError::InvalidKnotRange {
             start: 2.0,
             end: 1.0,
         },
@@ -43,7 +43,7 @@ fn real_knot_vector_rejects_non_finite_start() {
 
     assert!(matches!(
         result,
-        Err(KnotVectorError::InvalidKnotRage { .. })
+        Err(KnotVectorError::InvalidKnotRange { .. })
     ));
 }
 
@@ -53,7 +53,7 @@ fn real_knot_vector_rejects_non_finite_end() {
 
     assert!(matches!(
         result,
-        Err(KnotVectorError::InvalidKnotRage { .. })
+        Err(KnotVectorError::InvalidKnotRange { .. })
     ));
 }
 
@@ -120,14 +120,14 @@ fn complex_knot_vector_has_requested_number_of_knots() {
 fn complex_knot_vector_rejects_r0_below_start() {
     let result = KnotVector::<Ecs>::new(0.0, 3.0, 6, 2, -0.1, PI / 4.0);
 
-    assert_eq!(result.unwrap_err(), KnotVectorError::InvalidR0 { r0: -0.1 },);
+    assert_eq!(result.unwrap_err(), KnotVectorError::InvalidR0 { r0: -0.1, start: 0.0, end: 3.0},);
 }
 
 #[test]
 fn complex_knot_vector_rejects_r0_above_end() {
     let result = KnotVector::<Ecs>::new(0.0, 3.0, 6, 2, 3.1, PI / 4.0);
 
-    assert_eq!(result.unwrap_err(), KnotVectorError::InvalidR0 { r0: 3.1 },);
+    assert_eq!(result.unwrap_err(), KnotVectorError::InvalidR0 { r0: 3.1, start: 0.0, end: 3.0},);
 }
 
 #[test]
@@ -203,6 +203,6 @@ fn complex_constructor_applies_common_validation_first() {
 
     assert!(matches!(
         result,
-        Err(KnotVectorError::InvalidKnotRage { .. })
+        Err(KnotVectorError::InvalidKnotRange { .. })
     ));
 }

@@ -38,7 +38,7 @@ impl<T: Transformation> KnotVector<T> {
         multiplicity: usize,
     ) -> Result<(), KnotVectorError> {
         if start >= end || !start.is_finite() || !end.is_finite() {
-            return Err(KnotVectorError::InvalidKnotRage { start, end });
+            return Err(KnotVectorError::InvalidKnotRange { start, end });
         }
         if multiplicity == 0 {
             return Err(KnotVectorError::InvalidMultiplicity { multiplicity });
@@ -68,7 +68,7 @@ impl<T: Transformation> KnotVector<T> {
 impl KnotVector<Ecs> {
     fn validate_ecs(start: f64, end: f64, r0: f64, eta: f64) -> Result<(), KnotVectorError> {
         if r0 > end || r0 < start || !r0.is_finite() {
-            return Err(KnotVectorError::InvalidR0 { r0 });
+            return Err(KnotVectorError::InvalidR0 { r0, start, end});
         }
         if eta <= 0.0 || eta >= PI / 2.0 || !eta.is_finite() {
             return Err(KnotVectorError::InvalidEta { eta });

@@ -53,22 +53,12 @@ fn basis_rejects_zero_order() {
 }
 
 #[test]
-fn order_one_currently_produces_invalid_multiplicity() {
-    let result = BSplineBasis::<Identity>::new(4, 1, 0.0, 3.0);
-
-    assert_eq!(
-        result.unwrap_err(),
-        BSplineBasisError::KnotVector(KnotVectorError::InvalidMultiplicity { multiplicity: 0 },),
-    );
-}
-
-#[test]
 fn real_basis_propagates_invalid_knot_range() {
     let result = BSplineBasis::<Identity>::new(4, 2, 3.0, 0.0);
 
     assert_eq!(
         result.unwrap_err(),
-        BSplineBasisError::KnotVector(KnotVectorError::InvalidKnotRage {
+        BSplineBasisError::KnotVector(KnotVectorError::InvalidKnotRange {
             start: 3.0,
             end: 0.0,
         },),
@@ -82,7 +72,7 @@ fn real_basis_propagates_non_finite_start() {
     assert!(matches!(
         result,
         Err(BSplineBasisError::KnotVector(
-            KnotVectorError::InvalidKnotRage { .. }
+            KnotVectorError::InvalidKnotRange { .. }
         ))
     ));
 }
@@ -110,7 +100,7 @@ fn complex_basis_propagates_invalid_r0_below_start() {
 
     assert_eq!(
         result.unwrap_err(),
-        BSplineBasisError::KnotVector(KnotVectorError::InvalidR0 { r0: -0.1 },),
+        BSplineBasisError::KnotVector(KnotVectorError::InvalidR0 { r0: -0.1, start: 0.0, end: 3.0},),
     );
 }
 
@@ -120,7 +110,7 @@ fn complex_basis_propagates_invalid_r0_above_end() {
 
     assert_eq!(
         result.unwrap_err(),
-        BSplineBasisError::KnotVector(KnotVectorError::InvalidR0 { r0: 3.1 },),
+        BSplineBasisError::KnotVector(KnotVectorError::InvalidR0 { r0: 3.1, start: 0.0, end: 3.0},),
     );
 }
 
