@@ -56,12 +56,17 @@ where
         crate::core::db(i, self.knot_vector.map(x), self.knots(), self.degree())
     }
     #[cfg(feature = "dump")]
-    pub fn dump(&self, n_samples: usize) -> Result<(), Box<dyn std::error::Error>>
+    pub fn dump(&self, path: impl AsRef<Path>, n_samples: usize) -> Result<(), Box<dyn std::error::Error>>
     where
         T::Output: ndarray_npy::WritableElement,
     {
-        let output_dir = Path::new("output");
-        fs::create_dir_all(output_dir)?;
+        let path = path.as_ref();
+
+        if let Some(parent) = path.parent() {
+            if !parent.as_os_str().is_empty {
+                fs::create_dir_all(parent)?;
+            }
+        }
 
         let path = output_dir.join("basis.npz");
         let mut npz = NpzWriter::new(File::create(path)?);
