@@ -1,11 +1,16 @@
 use crate::KnotVector;
 use crate::knot_vector::{Ecs, Identity, Transformation};
 
+#[cfg(feature = "dump")]
 use ndarray::{Array1, Array2};
+#[cfg(feature = "dump")]
+use ndarray_npy::NpzWriter;
+#[cfg(feature = "dump")]
 use std::{
     fs::{self, File},
     path::Path,
 };
+
 #[derive(Debug)]
 pub struct BSplineBasis<T>
 where
@@ -50,7 +55,7 @@ where
     pub fn db(&self, i: usize, x: f64) -> T::Output {
         crate::core::db(i, self.knot_vector.map(x), self.knots(), self.degree())
     }
-
+    #[cfg(feature = "dump")]
     pub fn dump(&self, n_samples: usize) -> Result<(), Box<dyn std::error::Error>>
     where
         T::Output: ndarray_npy::WritableElement,
@@ -125,6 +130,5 @@ impl BSplineBasis<Ecs> {
 
 mod error;
 pub use error::BSplineBasisError;
-use ndarray_npy::NpzWriter;
 #[cfg(test)]
 mod tests;
