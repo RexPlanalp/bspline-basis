@@ -1,5 +1,6 @@
 use super::{Ecs, Identity, Transformation};
 use super::{KnotVector, KnotVectorError};
+use crate::EcsError;
 
 use num_complex::Complex64;
 use std::f64::consts::PI;
@@ -102,7 +103,7 @@ fn complex_knot_vector_constructs_valid_ecs_knots() {
 
     let r0 = crate::core::snap(&real_knots, r0);
 
-    let transform = Ecs { r0, eta };
+    let transform = Ecs::new(r0, eta, start, end).unwrap();
 
     let expected: Vec<Complex64> = real_knots.iter().map(|x| transform.map(*x)).collect();
 
@@ -120,14 +121,28 @@ fn complex_knot_vector_has_requested_number_of_knots() {
 fn complex_knot_vector_rejects_r0_below_start() {
     let result = KnotVector::<Ecs>::new(0.0, 3.0, 6, 2, -0.1, PI / 4.0);
 
-    assert_eq!(result.unwrap_err(), KnotVectorError::InvalidR0 { r0: -0.1, start: 0.0, end: 3.0},);
+    assert_eq!(
+        result.unwrap_err(),
+        KnotVectorError::Ecs(EcsError::InvalidR0 {
+            r0: -0.1,
+            start: 0.0,
+            end: 3.0
+        }),
+    );
 }
 
 #[test]
 fn complex_knot_vector_rejects_r0_above_end() {
     let result = KnotVector::<Ecs>::new(0.0, 3.0, 6, 2, 3.1, PI / 4.0);
 
-    assert_eq!(result.unwrap_err(), KnotVectorError::InvalidR0 { r0: 3.1, start: 0.0, end: 3.0},);
+    assert_eq!(
+        result.unwrap_err(),
+        KnotVectorError::Ecs(EcsError::InvalidR0 {
+            r0: 3.1,
+            start: 0.0,
+            end: 3.0
+        }),
+    );
 }
 
 #[test]
@@ -148,7 +163,10 @@ fn complex_knot_vector_accepts_r0_at_end() {
 fn complex_knot_vector_rejects_non_finite_r0() {
     let result = KnotVector::<Ecs>::new(0.0, 3.0, 6, 2, f64::NAN, PI / 4.0);
 
-    assert!(matches!(result, Err(KnotVectorError::InvalidR0 { .. })));
+    assert!(matches!(
+        result,
+        Err(KnotVectorError::Ecs(EcsError::InvalidR0 { .. }))
+    ));
 }
 
 #[test]
@@ -157,7 +175,7 @@ fn complex_knot_vector_rejects_zero_eta() {
 
     assert_eq!(
         result.unwrap_err(),
-        KnotVectorError::InvalidEta { eta: 0.0 },
+        KnotVectorError::Ecs(EcsError::InvalidEta { eta: 0.0 }),
     );
 }
 
@@ -167,7 +185,7 @@ fn complex_knot_vector_rejects_negative_eta() {
 
     assert_eq!(
         result.unwrap_err(),
-        KnotVectorError::InvalidEta { eta: -0.1 },
+        KnotVectorError::Ecs(EcsError::InvalidEta { eta: -0.1 }),
     );
 }
 
@@ -177,7 +195,7 @@ fn complex_knot_vector_rejects_eta_equal_to_pi_over_two() {
 
     assert_eq!(
         result.unwrap_err(),
-        KnotVectorError::InvalidEta { eta: PI / 2.0 },
+        KnotVectorError::Ecs(EcsError::InvalidEta { eta: PI / 2.0 }),
     );
 }
 
@@ -187,14 +205,20 @@ fn complex_knot_vector_rejects_eta_greater_than_pi_over_two() {
 
     let result = KnotVector::<Ecs>::new(0.0, 3.0, 6, 2, 1.0, eta);
 
-    assert_eq!(result.unwrap_err(), KnotVectorError::InvalidEta { eta },);
+    assert_eq!(
+        result.unwrap_err(),
+        KnotVectorError::Ecs(EcsError::InvalidEta { eta }),
+    );
 }
 
 #[test]
 fn complex_knot_vector_rejects_non_finite_eta() {
     let result = KnotVector::<Ecs>::new(0.0, 3.0, 6, 2, 1.0, f64::NAN);
 
-    assert!(matches!(result, Err(KnotVectorError::InvalidEta { .. })));
+    assert!(matches!(
+        result,
+        Err(KnotVectorError::Ecs(EcsError::InvalidEta { .. }))
+    ));
 }
 
 #[test]

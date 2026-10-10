@@ -1,4 +1,5 @@
 use super::{BSplineBasis, error::BSplineBasisError};
+use crate::EcsError;
 use crate::KnotVectorError;
 use crate::knot_vector::{Ecs, Identity};
 use std::f64::consts::PI;
@@ -100,7 +101,11 @@ fn complex_basis_propagates_invalid_r0_below_start() {
 
     assert_eq!(
         result.unwrap_err(),
-        BSplineBasisError::KnotVector(KnotVectorError::InvalidR0 { r0: -0.1, start: 0.0, end: 3.0},),
+        BSplineBasisError::KnotVector(KnotVectorError::Ecs(EcsError::InvalidR0 {
+            r0: -0.1,
+            start: 0.0,
+            end: 3.0
+        }),),
     );
 }
 
@@ -110,7 +115,11 @@ fn complex_basis_propagates_invalid_r0_above_end() {
 
     assert_eq!(
         result.unwrap_err(),
-        BSplineBasisError::KnotVector(KnotVectorError::InvalidR0 { r0: 3.1, start: 0.0, end: 3.0},),
+        BSplineBasisError::KnotVector(KnotVectorError::Ecs(EcsError::InvalidR0 {
+            r0: 3.1,
+            start: 0.0,
+            end: 3.0
+        }),),
     );
 }
 
@@ -120,7 +129,7 @@ fn complex_basis_propagates_zero_eta() {
 
     assert_eq!(
         result.unwrap_err(),
-        BSplineBasisError::KnotVector(KnotVectorError::InvalidEta { eta: 0.0 },),
+        BSplineBasisError::KnotVector(KnotVectorError::Ecs(EcsError::InvalidEta { eta: 0.0 }),),
     );
 }
 
@@ -130,7 +139,7 @@ fn complex_basis_propagates_eta_equal_to_pi_over_two() {
 
     assert_eq!(
         result.unwrap_err(),
-        BSplineBasisError::KnotVector(KnotVectorError::InvalidEta { eta: PI / 2.0 },),
+        BSplineBasisError::KnotVector(KnotVectorError::Ecs(EcsError::InvalidEta { eta: PI / 2.0 }),),
     );
 }
 
@@ -140,9 +149,9 @@ fn complex_basis_propagates_non_finite_eta() {
 
     assert!(matches!(
         result,
-        Err(BSplineBasisError::KnotVector(
-            KnotVectorError::InvalidEta { .. }
-        ))
+        Err(BSplineBasisError::KnotVector(KnotVectorError::Ecs(
+            EcsError::InvalidEta { .. }
+        )))
     ));
 }
 

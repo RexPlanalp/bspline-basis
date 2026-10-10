@@ -1,5 +1,4 @@
 use num_complex::Complex64;
-use std::f64::consts::PI;
 #[derive(Debug)]
 pub struct KnotVector<T>
 where
@@ -66,16 +65,6 @@ impl<T: Transformation> KnotVector<T> {
 }
 
 impl KnotVector<Ecs> {
-    fn validate_ecs(start: f64, end: f64, r0: f64, eta: f64) -> Result<(), KnotVectorError> {
-        if r0 > end || r0 < start || !r0.is_finite() {
-            return Err(KnotVectorError::InvalidR0 { r0, start, end});
-        }
-        if eta <= 0.0 || eta >= PI / 2.0 || !eta.is_finite() {
-            return Err(KnotVectorError::InvalidEta { eta });
-        }
-        Ok(())
-    }
-
     pub fn new(
         start: f64,
         end: f64,
@@ -85,19 +74,17 @@ impl KnotVector<Ecs> {
         eta: f64,
     ) -> Result<Self, KnotVectorError> {
         Self::validate_common(start, end, n_knots, multiplicity)?;
-        Self::validate_ecs(start, end, r0, eta)?;
+        let mut transform = Ecs::new(r0, eta, start, end)?;
 
         let real_knots = crate::core::build_linear_knots(start, end, n_knots, multiplicity);
 
-        let r0 = crate::core::snap(&real_knots, r0);
-
-        let transform = Ecs { r0, eta };
+        transform.snap_to_knots(&real_knots);
 
         let knots: Vec<Complex64> = real_knots.iter().map(|x| transform.map(*x)).collect();
 
         Ok(Self {
             knots,
-            transform: Ecs { r0, eta },
+            transform,
             unmapped_bounds: (start, end),
         })
     }
@@ -107,7 +94,7 @@ mod error;
 mod transform;
 
 pub use error::KnotVectorError;
-pub use transform::{Ecs, Identity, Transformation};
+pub use transform::{Ecs, EcsError, Identity, Transformation};
 
 #[cfg(test)]
 mod tests;
