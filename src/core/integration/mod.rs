@@ -19,12 +19,9 @@ where
 
     let half = S::from_f64(0.5);
 
-    let (lower, upper) = (min(i,j), max(i,j));
+    let (lower, upper) = (max(i,j), min(i,j) + degree);
 
-    // can redefine lower to be max(max(i,j), degree)
-    // and upper = min(min(i,j) + degree, knots.len() - degree - 2)
-    // to avoid if a== b branch
-    for k in lower..=upper + degree {
+    for k in lower..=upper {
         let (a, b) = (knots[k], knots[k + 1]);
 
         if a == b {
