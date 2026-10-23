@@ -18,7 +18,7 @@ impl fmt::Display for BSplineBasisError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
            BSplineBasisError::InvalidOrder { order } => {
-                write!(f, "Invalid order: ")
+                write!(f, "Invalid order: {order}")
            },
            BSplineBasisError::KnotVector(error) => {
                 write!(f, "{error}")
@@ -31,7 +31,7 @@ impl std::error::Error for BSplineBasisError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             BSplineBasisError::KnotVector(error) => Some(error),
-            BSplineBasisError::InvalidOrder { order } => None,
+            BSplineBasisError::InvalidOrder { .. } => None,
         }
     }
 }
