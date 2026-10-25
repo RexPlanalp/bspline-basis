@@ -134,6 +134,7 @@ impl BSplineBasis<Ecs> {
 }
 
 mod error;
+mod integration;
 pub use error::BSplineBasisError;
 #[cfg(test)]
 mod tests;
