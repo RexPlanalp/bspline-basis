@@ -1,39 +1,39 @@
 use super::BSplineScalar;
-use num_complex::Complex64;
+use num_complex::{Complex64, ComplexFloat};
 
 fn test_real_conversion<T: BSplineScalar>() {
-    let x = T::from_f64(3.5);
+    let x = <T as From<f64>>::from(3.5);
 
-    assert_eq!(x.real(), 3.5);
-    assert_eq!(x.imag(), 0.0);
+    assert_eq!(x.re(), 3.5);
+    assert_eq!(x.im(), 0.0);
 }
 
 fn test_usize_conversion<T: BSplineScalar>() {
-    let x = T::from_usize(4);
+    let x = <T as From<f64>>::from(4_usize as f64);
 
-    assert_eq!(x.real(), 4.0);
-    assert_eq!(x.imag(), 0.0);
+    assert_eq!(x.re(), 4.0);
+    assert_eq!(x.im(), 0.0);
 }
 
 fn test_real_and_imag<T: BSplineScalar>() {
-    let x = T::from_f64(3.5);
+    let x = <T as From<f64>>::from(3.5);
 
-    assert_eq!(x.real(), 3.5);
-    assert_eq!(x.imag(), 0.0);
+    assert_eq!(x.re(), 3.5);
+    assert_eq!(x.im(), 0.0);
 }
 
 fn test_conjugate<T: BSplineScalar>() {
-    let x = T::from_f64(3.5);
+    let x = <T as From<f64>>::from(3.5);
     let y = x.conj();
 
-    assert_eq!(y.real(), x.real());
-    assert_eq!(y.imag(), -x.imag());
+    assert_eq!(y.re(), x.re());
+    assert_eq!(y.im(), -x.im());
 }
 
 fn test_magnitude<T: BSplineScalar>() {
-    let x = T::from_f64(-3.5);
+    let x = <T as From<f64>>::from(-3.5);
 
-    assert_eq!(x.mag(), 3.5);
+    assert_eq!(x.abs(), 3.5);
 }
 
 // -----------------------------------------------------------------------------
@@ -51,7 +51,7 @@ fn f64_usize_conversion() {
 }
 
 #[test]
-fn f64_real_and_imag() {
+fn f64_real_and_im() {
     test_real_and_imag::<f64>();
 }
 
@@ -80,26 +80,26 @@ fn complex64_usize_conversion() {
 }
 
 #[test]
-fn complex64_real_and_imag() {
+fn complex64_real_and_im() {
     let x = Complex64::new(3.0, 4.0);
 
-    assert_eq!(BSplineScalar::real(x), 3.0);
-    assert_eq!(BSplineScalar::imag(x), 4.0);
+    assert_eq!(x.re(), 3.0);
+    assert_eq!(x.im(), 4.0);
 }
 
 #[test]
 fn complex64_conjugate() {
     let x = Complex64::new(3.0, 4.0);
 
-    let y = BSplineScalar::conj(x);
+    let y = x.conj();
 
-    assert_eq!(BSplineScalar::real(y), 3.0);
-    assert_eq!(BSplineScalar::imag(y), -4.0);
+    assert_eq!(y.re(), 3.0);
+    assert_eq!(y.im(), -4.0);
 }
 
 #[test]
 fn complex64_magnitude() {
     let x = Complex64::new(3.0, 4.0);
 
-    assert_eq!(BSplineScalar::mag(x), 5.0);
+    assert_eq!(x.abs(), 5.0);
 }

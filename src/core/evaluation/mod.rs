@@ -8,7 +8,7 @@ where
     let mut bspline_values = [S::zero(); MAX_DEGREE + 1];
 
     for idx in 0..=degree {
-        if knots[i + idx].real() <= x.real() && x.real() < knots[i + idx + 1].real() {
+        if knots[i + idx].re() <= x.re() && x.re() < knots[i + idx + 1].re() {
             bspline_values[idx] = S::one();
         }
     }
@@ -46,14 +46,14 @@ where
     S: BSplineScalar,
 {
     if degree == 0 {
-        if knots[i].real() <= x.real() && x.real() < knots[i + 1].real() {
+        if knots[i].re() <= x.re() && x.re() < knots[i + 1].re() {
             return S::one();
         } else {
             return S::zero();
         }
     }
 
-    if x.real() < knots[i].real() || knots[i + degree + 1].real() <= x.real() {
+    if x.re() < knots[i].re() || knots[i + degree + 1].re() <= x.re() {
         return S::zero();
     }
 
@@ -86,7 +86,7 @@ where
         return S::zero();
     }
 
-    if x.real() < knots[i].real() || knots[i + degree + 1].real() <= x.real() {
+    if x.re() < knots[i].re() || knots[i + degree + 1].re() <= x.re() {
         return S::zero();
     }
 
@@ -96,13 +96,13 @@ where
     let denom2 = knots[i + degree + 1] - knots[i + 1];
 
     let term1 = if denom1 != S::zero() {
-        S::from_usize(degree) / denom1 * bspline_values.0
+        <S as From<f64>>::from(degree as f64) / denom1 * bspline_values.0
     } else {
         S::zero()
     };
 
     let term2 = if denom2 != S::zero() {
-        S::from_usize(degree) / denom2 * bspline_values.1
+         <S as From<f64>>::from(degree as f64) / denom2 * bspline_values.1
     } else {
         S::zero()
     };
