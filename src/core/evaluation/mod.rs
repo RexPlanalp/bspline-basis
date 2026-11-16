@@ -1,4 +1,4 @@
-use crate::{core::BSplineScalar};
+use crate::core::BSplineScalar;
 
 pub fn bspline_values<S>(i: usize, x: S, knots: &[S], degree: usize) -> (S, S)
 where
@@ -102,7 +102,7 @@ where
     };
 
     let term2 = if denom2 != S::zero() {
-         <S as From<f64>>::from(degree as f64) / denom2 * bspline_values.1
+        <S as From<f64>>::from(degree as f64) / denom2 * bspline_values.1
     } else {
         S::zero()
     };
