@@ -70,7 +70,15 @@ fn knot_vector_still_snaps_valid_transition_to_nearest_knot() {
 
 #[test]
 fn ecs_error_is_preserved_through_transparent_wrappers() {
-    let error = BSplineBasis::<Ecs>::new(4, 2, 0.0, 3.0, 1.0, 0.0).unwrap_err();
+    let error = BSplineBasis::<Ecs>::builder()
+        .n_basis(4)
+        .order(2)
+        .start(0.0)
+        .end(3.0)
+        .r0(1.0)
+        .eta(0.0)
+        .build()
+        .unwrap_err();
     let BSplineBasisError::KnotVector(knot_error) = &error else {
         panic!("expected a knot vector error, got {error:?}");
     };

@@ -1,5 +1,6 @@
 use crate::KnotVector;
 use crate::knot_vector::{Ecs, Identity, Transformation};
+use bon::bon;
 
 #[cfg(feature = "dump")]
 use ndarray::{Array1, Array2};
@@ -97,7 +98,9 @@ where
     }
 }
 
+#[bon]
 impl BSplineBasis<Identity> {
+    #[builder(builder_type = RealBSplineBasisBuilder)]
     pub fn new(
         n_basis: usize,
         order: usize,
@@ -117,7 +120,9 @@ impl BSplineBasis<Identity> {
     }
 }
 
+#[bon]
 impl BSplineBasis<Ecs> {
+    #[builder(builder_type = EcsBSplineBasisBuilder, state_mod = ecs_b_spline_basis_builder)]
     pub fn new(
         n_basis: usize,
         order: usize,
