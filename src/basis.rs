@@ -67,13 +67,12 @@ where
     {
         let path = path.as_ref();
 
-        if let Some(parent) = path.parent() {
-            if !parent.as_os_str().is_empty {
-                fs::create_dir_all(parent)?;
-            }
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            fs::create_dir_all(parent)?;
         }
 
-        let path = output_dir.join("basis.npz");
         let mut npz = NpzWriter::new(File::create(path)?);
 
         let (start, end) = self.knot_vector.unmapped_bounds();

@@ -18,7 +18,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .eta(eta)
         .build()
         .expect("demo parameters should produce a valid ECS basis");
-    basis.dump(n_samples)?;
+    basis.dump("output/basis.npz", n_samples)?;
 
     println!("Wrote {n_samples} samples of {n_basis} complex basis functions to output/basis.npz");
     Ok(())

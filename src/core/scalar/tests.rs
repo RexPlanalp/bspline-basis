@@ -9,7 +9,7 @@ fn test_real_conversion<T: BSplineScalar>() {
 }
 
 fn test_usize_conversion<T: BSplineScalar>() {
-    let x = <T as From<f64>>::from(4_usize as f64);
+    let x = <T as From<f64>>::from(4_f64);
 
     assert_eq!(x.re(), 4.0);
     assert_eq!(x.im(), 0.0);

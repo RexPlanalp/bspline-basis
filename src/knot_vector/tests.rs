@@ -207,7 +207,7 @@ fn complex_knot_vector_rejects_eta_greater_than_pi_over_two() {
 
     assert_eq!(
         result.unwrap_err(),
-        KnotVectorError::Ecs(EcsError::InvalidEta { eta: eta }),
+        KnotVectorError::Ecs(EcsError::InvalidEta { eta }),
     );
 }
 
