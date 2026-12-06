@@ -145,6 +145,8 @@ impl BSplineBasis<Ecs> {
 
 mod error;
 mod matrix;
+#[cfg(feature = "projection")]
+mod projection;
 pub use error::BSplineBasisError;
 #[cfg(test)]
 mod tests;
