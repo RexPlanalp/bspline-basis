@@ -11,6 +11,38 @@ pub struct BandMatrix<S: BSplineScalar> {
 }
 
 impl<S: BSplineScalar> BandMatrix<S> {
+    pub fn from_fn<F>(size: usize, bandwidth: usize, mut element: F) -> Self
+    where
+        F: FnMut(usize, usize) -> S,
+    {
+        let stride = bandwidth
+            .checked_mul(2)
+            .and_then(|n| n.checked_add(1))
+            .expect("band storage stride overflow");
+        let length = size
+            .checked_mul(stride)
+            .expect("band storage length overflow");
+        let mut data = vec![S::zero(); length];
+        for col in 0..size {
+            let start = col.saturating_sub(bandwidth);
+            let end = col.saturating_add(bandwidth).saturating_add(1).min(size);
+            for row in start..end {
+                let band_row = if row >= col {
+                    bandwidth + (row - col)
+                } else {
+                    bandwidth - (col - row)
+                };
+                data[col * stride + band_row] = element(row, col);
+            }
+        }
+        Self {
+            nrows: size,
+            ncols: size,
+            bandwidth,
+            data,
+        }
+    }
+
     pub fn dimensions(&self) -> (usize, usize) {
         (self.nrows, self.ncols)
     }
