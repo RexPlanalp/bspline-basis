@@ -1,4 +1,6 @@
-use bspline_basis::{BSplineBasis, Ecs, EcsError, KnotVector, KnotVectorError, Transformation};
+use bspline_basis::{
+    BSplineBasis, BSplineBasisError, Ecs, EcsError, KnotVector, KnotVectorError, Transformation,
+};
 use std::error::Error;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 
@@ -67,16 +69,27 @@ fn knot_vector_still_snaps_valid_transition_to_nearest_knot() {
 }
 
 #[test]
-fn ecs_error_is_preserved_through_basis_source_chain() {
-    let error = BSplineBasis::<Ecs>::new(4, 2, 0.0, 3.0, 1.0, 0.0).unwrap_err();
-    let knot_error = error.source().unwrap();
-    assert!(knot_error.downcast_ref::<KnotVectorError>().is_some());
-    let ecs_error = knot_error.source().unwrap();
-    assert_eq!(
-        ecs_error.downcast_ref::<EcsError>(),
-        Some(&EcsError::InvalidEta { eta: 0.0 })
-    );
+fn ecs_error_is_preserved_through_transparent_wrappers() {
+    let error = BSplineBasis::<Ecs>::builder()
+        .n_basis(4)
+        .order(2)
+        .start(0.0)
+        .end(3.0)
+        .r0(1.0)
+        .eta(0.0)
+        .build()
+        .unwrap_err();
+    let BSplineBasisError::KnotVector(knot_error) = &error else {
+        panic!("expected a knot vector error, got {error:?}");
+    };
+    let KnotVectorError::Ecs(ecs_error) = knot_error else {
+        panic!("expected an ECS error, got {knot_error:?}");
+    };
+    assert_eq!(ecs_error, &EcsError::InvalidEta { eta: 0.0 });
     assert!(ecs_error.source().is_none());
+    assert!(knot_error.source().is_none());
+    assert!(error.source().is_none());
+    assert_eq!(knot_error.to_string(), ecs_error.to_string());
     assert_eq!(error.to_string(), ecs_error.to_string());
     assert!(error.to_string().contains("radians"));
 }

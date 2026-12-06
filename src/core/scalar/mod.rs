@@ -1,26 +1,8 @@
-use ::core::ops::{Add, Div, Mul, Sub};
-use num_traits::{One, Zero};
+use num_complex::ComplexFloat;
 
-pub trait BSplineScalar:
-    Copy
-    + Zero
-    + One
-    + Add<Output = Self>
-    + Sub<Output = Self>
-    + Mul<Output = Self>
-    + Div<Output = Self>
-    + PartialEq
-{
-    fn from_usize(i: usize) -> Self;
-    fn from_f64(f: f64) -> Self;
-    fn real(self) -> f64;
-    fn imag(self) -> f64;
-    fn conj(self) -> Self;
-    fn mag(self) -> f64;
-}
+pub trait BSplineScalar: ComplexFloat<Real = f64> + From<f64> {}
 
-mod complex;
-mod real;
+impl<T> BSplineScalar for T where T: ComplexFloat<Real = f64> + From<f64> {}
 
 #[cfg(test)]
 mod tests;

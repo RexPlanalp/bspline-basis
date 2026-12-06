@@ -9,7 +9,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     let eta = FRAC_PI_4;
     let n_samples = 1_001;
 
-    let basis = BSplineBasis::<Ecs>::new(n_basis, order, start, end, r0, eta)
+    let basis = BSplineBasis::<Ecs>::builder()
+        .n_basis(n_basis)
+        .order(order)
+        .start(start)
+        .end(end)
+        .r0(r0)
+        .eta(eta)
+        .build()
         .expect("demo parameters should produce a valid ECS basis");
     basis.dump(n_samples)?;
 

@@ -1,5 +1,6 @@
 use crate::KnotVector;
 use crate::knot_vector::{Ecs, Identity, Transformation};
+use bon::bon;
 
 #[cfg(feature = "dump")]
 use ndarray::{Array1, Array2};
@@ -42,7 +43,7 @@ where
     }
 
     fn validate(order: usize) -> Result<(), BSplineBasisError> {
-        if order < 1 || 13 < order {
+        if !(1..=13).contains(&order) {
             return Err(BSplineBasisError::InvalidOrder { order });
         }
         Ok(())
@@ -56,7 +57,11 @@ where
         crate::core::db(i, self.knot_vector.map(x), self.knots(), self.degree())
     }
     #[cfg(feature = "dump")]
-    pub fn dump(&self, path: impl AsRef<Path>, n_samples: usize) -> Result<(), Box<dyn std::error::Error>>
+    pub fn dump(
+        &self,
+        path: impl AsRef<Path>,
+        n_samples: usize,
+    ) -> Result<(), Box<dyn std::error::Error>>
     where
         T::Output: ndarray_npy::WritableElement,
     {
@@ -93,7 +98,9 @@ where
     }
 }
 
+#[bon]
 impl BSplineBasis<Identity> {
+    #[builder(builder_type = RealBSplineBasisBuilder)]
     pub fn new(
         n_basis: usize,
         order: usize,
@@ -102,7 +109,8 @@ impl BSplineBasis<Identity> {
     ) -> Result<Self, BSplineBasisError> {
         Self::validate(order)?;
 
-        let knot_vector = KnotVector::<Identity>::new(start, end, n_basis + order, (order -1).max(1))?;
+        let knot_vector =
+            KnotVector::<Identity>::new(start, end, n_basis + order, (order - 1).max(1))?;
 
         Ok(Self {
             n_basis,
@@ -112,7 +120,9 @@ impl BSplineBasis<Identity> {
     }
 }
 
+#[bon]
 impl BSplineBasis<Ecs> {
+    #[builder(builder_type = EcsBSplineBasisBuilder, state_mod = ecs_b_spline_basis_builder)]
     pub fn new(
         n_basis: usize,
         order: usize,
@@ -123,7 +133,8 @@ impl BSplineBasis<Ecs> {
     ) -> Result<Self, BSplineBasisError> {
         Self::validate(order)?;
 
-        let knot_vector = KnotVector::<Ecs>::new(start, end, n_basis + order, (order -1).max(1), r0, eta)?;
+        let knot_vector =
+            KnotVector::<Ecs>::new(start, end, n_basis + order, (order - 1).max(1), r0, eta)?;
 
         Ok(Self {
             n_basis,
