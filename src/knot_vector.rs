@@ -4,7 +4,6 @@ pub struct KnotVector<T>
 where
     T: Transformation,
 {
-    #[allow(dead_code)]
     knots: Vec<T::Output>,
     transform: T,
     unmapped_bounds: (f64, f64),

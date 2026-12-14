@@ -6,9 +6,11 @@ edition = "2024"
 [features]
 default = []
 dump = ["dep:ndarray", "dep:ndarray-npy"]
+projection = ["dep:lapack"]
 
 [dependencies]
 bon = "3.10.3"
+lapack = { version = "0.20.0", optional = true }
 ndarray = { version = "0.17.2", optional = true }
 ndarray-npy = { version = "0.10.0", optional = true }
 num-complex = "0.4.6"
