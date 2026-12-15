@@ -95,8 +95,8 @@ pub(crate) fn linear_parabolic_sequence(
 }
 
 #[expect(dead_code)]
-pub(crate) fn snap_to_nearest(knots: &[f64], r0: f64) -> f64 {
-    knots
+pub(crate) fn snap_to_nearest(sequence: &[f64], r0: f64) -> f64 {
+    sequence
         .iter()
         .copied()
         .min_by(|a, b| (a - r0).abs().total_cmp(&(b - r0).abs()))
