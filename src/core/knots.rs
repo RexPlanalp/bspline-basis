@@ -103,4 +103,16 @@ pub(crate) fn snap_to_nearest(knots: &[f64], r0: f64) -> f64 {
         .expect("Knot sequence must not be empty")
 }
 
+#[expect(dead_code)]
+pub(crate) fn apply_multiplicity(sequence: &Vec<f64>, multiplicity: usize) -> Vec<f64> {
+    assert!(!sequence.is_empty());
+    assert!(multiplicity >= 1);
 
+    let first = *sequence.first().unwrap();
+    let last = *sequence.last().unwrap();
+
+    std::iter::repeat_n(first, multiplicity - 1)
+        .chain(sequence.iter().copied())
+        .chain(std::iter::repeat_n(last, multiplicity - 1))
+        .collect()
+}
