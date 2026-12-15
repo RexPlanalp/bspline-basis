@@ -1,6 +1,6 @@
 use std::f64::consts::FRAC_PI_2;
 
-/// Generates a uniformly spaced sequence.
+#[expect(dead_code)]
 pub(crate) fn linear_sequence(start: f64, end: f64, n_points: usize) -> Vec<f64> {
     assert!(start.is_finite() && end.is_finite());
     assert!(start < end);
@@ -13,9 +13,7 @@ pub(crate) fn linear_sequence(start: f64, end: f64, n_points: usize) -> Vec<f64>
         .collect()
 }
 
-/// Generates an exponentially spaced sequence.
-///
-/// A zero value of `gamma` produces a linear sequence.
+#[expect(dead_code)]
 pub(crate) fn exponential_sequence(start: f64, end: f64, n_points: usize, gamma: f64) -> Vec<f64> {
     assert!(start.is_finite() && end.is_finite());
     assert!(start < end);
@@ -40,7 +38,7 @@ pub(crate) fn exponential_sequence(start: f64, end: f64, n_points: usize, gamma:
         .collect()
 }
 
-/// Generates a sequence with sinusoidally distributed points.
+#[expect(dead_code)]
 pub(crate) fn sineline_sequence(start: f64, end: f64, n_points: usize, alpha: f64) -> Vec<f64> {
     assert!(start.is_finite() && end.is_finite());
     assert!(start < end);
@@ -58,12 +56,7 @@ pub(crate) fn sineline_sequence(start: f64, end: f64, n_points: usize, alpha: f6
         .collect()
 }
 
-/// Generates a sequence with parabolic spacing near the start
-/// and linear spacing beyond the transition coordinate.
-///
-/// The transition index is rounded down and the transition
-/// coordinate is recalculated to preserve first-derivative
-/// continuity.
+#[expect(dead_code)]
 pub(crate) fn linear_parabolic_sequence(
     start: f64,
     end: f64,
@@ -78,17 +71,13 @@ pub(crate) fn linear_parabolic_sequence(
     let length = end - start;
     let distance = r0 - start;
 
-    // Calculate the fractional transition index.
     let i0 = 1.0 + 2.0 * distance * (n_points - 1) as f64 / (length + distance);
 
-    // Round down to a valid interior index.
     let i0 = (i0.floor() as usize).clamp(2, n_points - 1);
 
     let m = (i0 - 1) as f64;
     let k = (n_points - i0) as f64;
 
-    // Recalculate the transition coordinate to preserve
-    // first-derivative continuity.
     let r0 = start + length * m / (m + 2.0 * k);
 
     let alpha = (r0 - start) / m.powi(2);
@@ -105,6 +94,7 @@ pub(crate) fn linear_parabolic_sequence(
         .collect()
 }
 
+#[expect(dead_code)]
 pub(crate) fn snap_to_nearest(knots: &[f64], r0: f64) -> f64 {
     knots
         .iter()

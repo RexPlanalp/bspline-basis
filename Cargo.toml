@@ -13,5 +13,9 @@ unused_qualifications = "warn"
 missing_docs = "warn"
 
 [lints.clippy]
-all = "warn"
-pedantic = "warn"
+pedantic = { level = "warn", priority = -1 }
+
+cast_precision_loss = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+
