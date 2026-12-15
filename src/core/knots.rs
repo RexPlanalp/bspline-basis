@@ -102,3 +102,5 @@ pub(crate) fn snap_to_nearest(knots: &[f64], r0: f64) -> f64 {
         .min_by(|a, b| (a - r0).abs().total_cmp(&(b - r0).abs()))
         .expect("Knot sequence must not be empty")
 }
+
+
