@@ -15,6 +15,3 @@ missing_docs = "warn"
 [lints.clippy]
 all = "warn"
 pedantic = "warn"
-
-[dev-dependencies]
-approx = "0.7.0"

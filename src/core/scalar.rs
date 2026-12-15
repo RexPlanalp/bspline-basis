@@ -20,12 +20,15 @@ pub(crate) fn scalar<T: BSplineScalar>(value: impl AsPrimitive<f64>) -> T {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use approx::assert_relative_eq;
     use num_complex::Complex64;
 
     #[test]
+    #[expect(
+        clippy::float_cmp,
+        reason = "This conversion must preserve the f64 value exactly."
+    )]
     fn scalar_f64() {
-        assert_relative_eq!(scalar::<f64>(2.5), 2.5_f64);
+        assert_eq!(scalar::<f64>(2.5), 2.5_f64);
     }
 
     #[test]
