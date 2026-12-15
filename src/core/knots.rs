@@ -104,7 +104,7 @@ pub(crate) fn snap_to_nearest(knots: &[f64], r0: f64) -> f64 {
 }
 
 #[expect(dead_code)]
-pub(crate) fn apply_multiplicity(sequence: &Vec<f64>, multiplicity: usize) -> Vec<f64> {
+pub(crate) fn apply_multiplicity(sequence: &[f64], multiplicity: usize) -> Vec<f64> {
     assert!(!sequence.is_empty());
     assert!(multiplicity >= 1);
 
