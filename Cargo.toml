@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 num-complex = "0.4.6"
 num-traits = "0.2.19"
+thiserror = "2.0.21"
 
 [lints.rust]
 unreachable_pub = "deny"

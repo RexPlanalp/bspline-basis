@@ -3,5 +3,6 @@
 
 pub mod basis;
 pub(crate) mod core;
+pub mod error;
 
 pub use core::scalar::BSplineScalar;
