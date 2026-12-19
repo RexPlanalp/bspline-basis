@@ -2,12 +2,18 @@
 
 use thiserror::Error;
 
+use crate::KnotVector;
+
 /// An error produced by the B-spline basis library.
 #[derive(Debug, Error)]
 pub enum Error {
     /// A sharp exterior complex scaling transformation could not be constructed.
     #[error(transparent)]
     SharpEcs(#[from] SharpEcsError),
+
+    /// A knot vector could not be constructed.
+    #[error(transparent)]
+    KnotVector(#[from] KnotVectorError)
 }
 
 /// Invalid parameters for a sharp exterior complex scaling transformation.
