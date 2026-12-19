@@ -13,7 +13,7 @@ pub enum Error {
 
     /// A knot vector could not be constructed.
     #[error(transparent)]
-    KnotVector(#[from] KnotVectorError)
+    KnotVector(#[from] KnotVectorError),
 }
 
 /// Invalid parameters for a sharp exterior complex scaling transformation.
