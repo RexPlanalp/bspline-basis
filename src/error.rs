@@ -27,3 +27,34 @@ pub enum SharpEcsError {
         eta: f64,
     },
 }
+
+/// Invalid parameters supplied when constructing a knot vector.
+#[derive(Debug, Error)]
+pub enum KnotVectorError {
+    /// The bounds are not finite or the start is not less than the end.
+    #[error(
+        "Invalid knot range: start ({start}) must be less than end ({end}) and both non-infinite"
+    )]
+    InvalidKnotRange {
+        /// The rejected start coordinate.
+        start: f64,
+        /// The rejected end coordinate.
+        end: f64,
+    },
+
+    /// The knot count is less than twice the endpoint multiplicity.
+    #[error("Invalid Knot Count: n_knots ({n_knots}) must be greater than 2*multiplicity ({})", 2 * multiplicity)]
+    InvalidKnotCount {
+        /// The requested total number of knots, including repeated endpoints.
+        n_knots: usize,
+        /// The requested multiplicity at each endpoint.
+        multiplicity: usize,
+    },
+
+    /// The endpoint multiplicity is zero.
+    #[error("INvalid multiplicity: multiplicity ({multiplicity}) must be greater than zero")]
+    InvalidMultiplicity {
+        /// The rejected endpoint multiplicity.
+        multiplicity: usize,
+    },
+}

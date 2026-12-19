@@ -4,19 +4,27 @@ use num_complex::Complex64;
 
 use crate::{BSplineScalar, error::SharpEcsError};
 
-#[cfg_attr(not(test), expect(dead_code))]
-trait Transformation {
+/// A coordinate mapping applied to real knot coordinates.
+pub trait Transformation {
+    /// Scalar type of the mapped coordinates.
     type Output: BSplineScalar;
 
+    /// Adapts the transformation to a nonempty sequence of real knots before mapping.
+    /// The default implementation leaves the transformation unchanged.
+    fn prepare(&mut self, _knots: &[f64]) {}
+
+    /// Maps a real domain coordinate into the transformed coordinates.
     fn map(&self, x: f64) -> Self::Output;
 }
 
-#[cfg_attr(not(test), expect(dead_code))]
-pub(super) struct Identity;
+/// A transformation that preserves real coordinates.
+#[derive(Default)]
+pub struct Identity;
 
 impl Identity {
-    #[cfg_attr(not(test), expect(dead_code))]
-    fn new() -> Self {
+    /// Creates an identity transformation.
+    #[must_use]
+    pub fn new() -> Self {
         Self
     }
 }
@@ -28,16 +36,23 @@ impl Transformation for Identity {
         x
     }
 }
-#[cfg_attr(not(test), expect(dead_code))]
-pub(super) struct SharpEcs {
+/// Exterior complex scaling with an abrupt rotation beyond a cutoff.
+pub struct SharpEcs {
     r0: f64,
+    #[cfg_attr(not(test), expect(dead_code))]
     eta: f64,
     phase: Complex64,
 }
 
 impl SharpEcs {
-    #[cfg_attr(not(test), expect(dead_code))]
-    pub(super) fn new(r0: f64, eta: f64) -> Result<Self, SharpEcsError> {
+    /// Creates a transformation with cutoff `r0` and rotation `eta` in radians.
+    /// Preparation snaps the cutoff to the nearest supplied knot.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SharpEcsError::InvalidR0`] for a nonfinite cutoff, or
+    /// [`SharpEcsError::InvalidEta`] unless the angle is finite and in `(0, π/2]`.
+    pub fn new(r0: f64, eta: f64) -> Result<Self, SharpEcsError> {
         if !r0.is_finite() {
             return Err(SharpEcsError::InvalidR0 { r0 });
         }
@@ -52,7 +67,6 @@ impl SharpEcs {
         })
     }
 
-    #[cfg_attr(not(test), expect(dead_code))]
     fn ecs_x(&self, x: f64) -> Complex64 {
         if x < self.r0 {
             Complex64::from(x)
@@ -65,6 +79,19 @@ impl SharpEcs {
 impl Transformation for SharpEcs {
     type Output = Complex64;
 
+    /// Snaps the cutoff to the nearest knot, choosing the first on ties.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `knots` is empty.
+    fn prepare(&mut self, knots: &[f64]) {
+        self.r0 = knots
+            .iter()
+            .copied()
+            .min_by(|a, b| (a - self.r0).abs().total_cmp(&(b - self.r0).abs()))
+            .expect("Knot sequence must not be empty");
+    }
+
     fn map(&self, x: f64) -> Self::Output {
         self.ecs_x(x)
     }
@@ -75,6 +102,32 @@ mod tests {
     use super::*;
     use approx::assert_relative_eq;
     use std::f64::consts::FRAC_PI_4;
+
+    #[test]
+    fn preparation_selects_nearest_knot_and_handles_boundaries() {
+        let knots = [1.0, 3.0, 8.0];
+        for (target, expected) in [
+            (-5.0_f64, 1.0_f64),
+            (3.0, 3.0),
+            (4.0, 3.0),
+            (7.0, 8.0),
+            (20.0, 8.0),
+            (2.0, 1.0),
+        ] {
+            let mut ecs = SharpEcs::new(target, FRAC_PI_4).unwrap();
+            ecs.prepare(&knots);
+            assert_eq!(ecs.r0.to_bits(), expected.to_bits());
+        }
+        let mut ecs = SharpEcs::new(100.0, FRAC_PI_4).unwrap();
+        ecs.prepare(&[4.0]);
+        assert_eq!(ecs.r0.to_bits(), 4.0_f64.to_bits());
+    }
+
+    #[test]
+    #[should_panic(expected = "Knot sequence must not be empty")]
+    fn preparation_rejects_empty_knots() {
+        SharpEcs::new(0.0, FRAC_PI_4).unwrap().prepare(&[]);
+    }
 
     fn assert_complex_close(actual: Complex64, expected: Complex64) {
         assert_relative_eq!(

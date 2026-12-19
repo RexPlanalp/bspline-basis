@@ -1,8 +1,10 @@
 //! A generic B-spline basis library for scientific computing,
 //! supporting real and complex floating point arithmetic.
 
-pub mod basis;
-pub(crate) mod core;
 pub mod error;
+pub mod knot_vector;
+
+pub(crate) mod core;
 
 pub use core::scalar::BSplineScalar;
+pub use knot_vector::{Identity, KnotVector, SharpEcs, Transformation};

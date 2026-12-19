@@ -1,7 +1,6 @@
 use std::f64::consts::FRAC_PI_2;
 
-#[cfg_attr(not(test), expect(dead_code))]
-pub(crate) fn linear_sequence(start: f64, end: f64, n_points: usize) -> Vec<f64> {
+pub(super) fn linear_sequence(start: f64, end: f64, n_points: usize) -> Vec<f64> {
     assert!(start.is_finite() && end.is_finite());
     assert!(start < end);
     assert!(n_points >= 2);
@@ -13,8 +12,7 @@ pub(crate) fn linear_sequence(start: f64, end: f64, n_points: usize) -> Vec<f64>
         .collect()
 }
 
-#[cfg_attr(not(test), expect(dead_code))]
-pub(crate) fn exponential_sequence(start: f64, end: f64, n_points: usize, gamma: f64) -> Vec<f64> {
+pub(super) fn exponential_sequence(start: f64, end: f64, n_points: usize, gamma: f64) -> Vec<f64> {
     assert!(start.is_finite() && end.is_finite());
     assert!(start < end);
     assert!(n_points >= 2);
@@ -38,8 +36,7 @@ pub(crate) fn exponential_sequence(start: f64, end: f64, n_points: usize, gamma:
         .collect()
 }
 
-#[cfg_attr(not(test), expect(dead_code))]
-pub(crate) fn sineline_sequence(start: f64, end: f64, n_points: usize, alpha: f64) -> Vec<f64> {
+pub(super) fn sineline_sequence(start: f64, end: f64, n_points: usize, alpha: f64) -> Vec<f64> {
     assert!(start.is_finite() && end.is_finite());
     assert!(start < end);
     assert!(n_points >= 2);
@@ -56,8 +53,7 @@ pub(crate) fn sineline_sequence(start: f64, end: f64, n_points: usize, alpha: f6
         .collect()
 }
 
-#[cfg_attr(not(test), expect(dead_code))]
-pub(crate) fn linear_parabolic_sequence(
+pub(super) fn parabolic_linear_sequence(
     start: f64,
     end: f64,
     n_points: usize,
@@ -94,17 +90,7 @@ pub(crate) fn linear_parabolic_sequence(
         .collect()
 }
 
-#[cfg_attr(not(test), expect(dead_code))]
-pub(crate) fn snap_to_nearest(sequence: &[f64], r0: f64) -> f64 {
-    sequence
-        .iter()
-        .copied()
-        .min_by(|a, b| (a - r0).abs().total_cmp(&(b - r0).abs()))
-        .expect("Knot sequence must not be empty")
-}
-
-#[cfg_attr(not(test), expect(dead_code))]
-pub(crate) fn apply_multiplicity(sequence: &[f64], multiplicity: usize) -> Vec<f64> {
+pub(super) fn apply_multiplicity(sequence: &[f64], multiplicity: usize) -> Vec<f64> {
     assert!(!sequence.is_empty());
     assert!(multiplicity >= 1);
 
@@ -171,21 +157,21 @@ mod tests {
     }
 
     #[test]
-    fn linear_parabolic_spacing_and_transition() {
+    fn parabolic_linearspacing_and_transition() {
         assert_sequence(
-            &linear_parabolic_sequence(2.0, 15.5, 7, 6.5),
+            &parabolic_linear_sequence(2.0, 15.5, 7, 6.5),
             &[2.0, 2.5, 4.0, 6.5, 9.5, 12.5, 15.5],
         );
         assert_sequence(
-            &linear_parabolic_sequence(0.0, 3.0, 3, 1.0),
+            &parabolic_linear_sequence(0.0, 3.0, 3, 1.0),
             &[0.0, 1.0, 3.0],
         );
     }
 
     #[test]
-    fn linear_parabolic_extreme_transitions_stay_ordered() {
+    fn parabolic_linearextreme_transitions_stay_ordered() {
         for r0 in [0.0001, 0.9999] {
-            let sequence = linear_parabolic_sequence(0.0, 1.0, 8, r0);
+            let sequence = parabolic_linear_sequence(0.0, 1.0, 8, r0);
             assert_eq!(sequence.len(), 8);
             assert_relative_eq!(sequence[0], 0.0, epsilon = 1e-12);
             assert_relative_eq!(sequence[7], 1.0, epsilon = 1e-12);
@@ -213,7 +199,7 @@ mod tests {
                 std::panic::catch_unwind(|| sineline_sequence(start, end, count, 1.0)).is_err()
             );
             assert!(
-                std::panic::catch_unwind(|| linear_parabolic_sequence(start, end, count, 0.5))
+                std::panic::catch_unwind(|| parabolic_linear_sequence(start, end, count, 0.5))
                     .is_err()
             );
         }
@@ -237,29 +223,10 @@ mod tests {
             f64::NEG_INFINITY,
         ] {
             assert!(
-                std::panic::catch_unwind(|| linear_parabolic_sequence(0.0, 1.0, 4, r0)).is_err()
+                std::panic::catch_unwind(|| parabolic_linear_sequence(0.0, 1.0, 4, r0)).is_err()
             );
         }
-        assert!(std::panic::catch_unwind(|| linear_parabolic_sequence(0.0, 1.0, 2, 0.5)).is_err());
-    }
-
-    #[test]
-    #[expect(
-        clippy::float_cmp,
-        reason = "Snapping must return an existing value exactly."
-    )]
-    fn snap_selects_nearest_point_and_handles_boundaries() {
-        let sequence = [1.0, 3.0, 8.0];
-        for (target, expected) in [(-5.0, 1.0), (3.0, 3.0), (4.0, 3.0), (7.0, 8.0), (20.0, 8.0)] {
-            assert_eq!(snap_to_nearest(&sequence, target), expected);
-        }
-        assert_eq!(snap_to_nearest(&[4.0], 100.0), 4.0);
-    }
-
-    #[test]
-    #[should_panic(expected = "Knot sequence must not be empty")]
-    fn snap_rejects_empty_sequence() {
-        snap_to_nearest(&[], 0.0);
+        assert!(std::panic::catch_unwind(|| parabolic_linear_sequence(0.0, 1.0, 2, 0.5)).is_err());
     }
 
     #[test]

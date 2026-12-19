@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+bon = "3.11.0"
 num-complex = "0.4.6"
 num-traits = "0.2.19"
 thiserror = "2.0.21"
