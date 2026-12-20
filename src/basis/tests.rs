@@ -138,3 +138,56 @@ fn sharp_ecs_integrates_with_transformed_coordinates_and_measure() {
         }
     }
 }
+
+#[cfg(feature = "projection")]
+fn check_assembled_matrices<T: Transformation>(basis: &BSplineBasis<T>)
+where
+    T::Output: std::fmt::Debug + std::ops::AddAssign + 'static,
+{
+    use num_complex::ComplexFloat;
+
+    let quadrature = GaussLegendre::new(4).unwrap();
+    let coefficient = <T::Output as From<f64>>::from(3.0);
+    let potential = |z| coefficient * z;
+    let matrices = [
+        basis.overlap_matrix(&quadrature),
+        basis.kinetic_matrix(&quadrature),
+        basis.potential_matrix(&quadrature, potential),
+    ];
+    let n = basis.n_basis();
+    for (kind, matrix) in matrices.iter().enumerate() {
+        assert_eq!((matrix.nrows(), matrix.ncols()), (n, n));
+        for (i, j, _) in matrix.triplet_iter() {
+            assert!(i.abs_diff(j) <= basis.degree());
+        }
+        for i in 0..n {
+            for j in 0..n {
+                let expected = match kind {
+                    0 => basis.integrate_overlap(i, j, &quadrature),
+                    1 => basis.integrate_kinetic(i, j, &quadrature),
+                    _ => basis.integrate_potential(i, j, potential, &quadrature),
+                };
+                let actual = matrix.get_entry(i, j).unwrap().into_value();
+                assert!((actual - expected).abs() < EPSILON);
+                let mirrored = matrix.get_entry(j, i).unwrap().into_value();
+                assert!((actual - mirrored).abs() < EPSILON);
+            }
+        }
+    }
+}
+
+#[cfg(feature = "projection")]
+#[test]
+fn real_assembly_matches_individual_elements_and_support_band() {
+    check_assembled_matrices(&basis(6, 3, Identity::new()));
+}
+
+#[cfg(feature = "projection")]
+#[test]
+fn complex_assembly_mirrors_without_conjugation() {
+    let basis = basis(6, 3, SharpEcs::new(0.0, FRAC_PI_4).unwrap());
+    check_assembled_matrices(&basis);
+    let quadrature = GaussLegendre::new(4).unwrap();
+    let matrix = basis.overlap_matrix(&quadrature);
+    assert!(matrix.get_entry(0, 1).unwrap().into_value().im.abs() > EPSILON);
+}

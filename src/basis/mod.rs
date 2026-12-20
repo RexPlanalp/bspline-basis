@@ -4,6 +4,12 @@ use crate::error::BSplineBasisError;
 use crate::quadrature::GaussLegendre;
 use crate::{KnotVector, Transformation};
 
+#[cfg(feature = "dumping")]
+use std::path::Path;
+
+#[cfg(feature = "projection")]
+use nalgebra_sparse::{CooMatrix, CsrMatrix};
+
 /// A B-spline basis with transformed knots and order equal to degree plus one.
 pub struct BSplineBasis<T: Transformation> {
     n_basis: usize,
@@ -168,7 +174,7 @@ impl<T: Transformation> BSplineBasis<T> {
     #[cfg(feature = "dumping")]
     pub fn dump(
         &self,
-        path: impl AsRef<std::path::Path>,
+        path: impl AsRef<Path>,
         n_samples: usize,
     ) -> Result<(), Box<dyn std::error::Error>>
     where
@@ -208,6 +214,103 @@ impl<T: Transformation> BSplineBasis<T> {
         npz.finish()?;
 
         Ok(())
+    }
+
+    /// Assembles the matrix with entries `½ ∫ B_i′(z) B_j′(z) dz` in CSR format.
+    ///
+    /// Available with the `projection` feature. Computes the upper support
+    /// band and mirrors off-diagonal entries without complex conjugation.
+    /// The resulting matrix is symmetric and has shape `(n_basis, n_basis)`.
+    ///
+    /// # Panics
+    ///
+    /// May panic if the basis order is zero.
+    #[cfg(feature = "projection")]
+    pub fn kinetic_matrix(&self, quadrature: &GaussLegendre) -> CsrMatrix<T::Output>
+    where
+        T::Output: std::fmt::Debug + std::ops::AddAssign + 'static,
+    {
+        let n = self.n_basis();
+        let mut coo = CooMatrix::<T::Output>::new(n, n);
+
+        for i in 0..n {
+            let end = i.saturating_add(self.order()).min(n);
+            for j in i..end {
+                let value = self.integrate_kinetic(i, j, quadrature);
+                coo.push(i, j, value);
+                if i != j {
+                    coo.push(j, i, value);
+                }
+            }
+        }
+
+        CsrMatrix::from(&coo)
+    }
+
+    /// Assembles the matrix with entries `∫ B_i(z) B_j(z) dz` in CSR format.
+    ///
+    /// Available with the `projection` feature. Computes the upper support
+    /// band and mirrors off-diagonal entries without complex conjugation.
+    /// The resulting matrix is symmetric and has shape `(n_basis, n_basis)`.
+    ///
+    /// # Panics
+    ///
+    /// May panic if the basis order is zero.
+    #[cfg(feature = "projection")]
+    pub fn overlap_matrix(&self, quadrature: &GaussLegendre) -> CsrMatrix<T::Output>
+    where
+        T::Output: std::fmt::Debug + std::ops::AddAssign + 'static,
+    {
+        let n = self.n_basis();
+        let mut coo = CooMatrix::<T::Output>::new(n, n);
+
+        for i in 0..n {
+            let end = i.saturating_add(self.order()).min(n);
+            for j in i..end {
+                let value = self.integrate_overlap(i, j, quadrature);
+                coo.push(i, j, value);
+                if i != j {
+                    coo.push(j, i, value);
+                }
+            }
+        }
+
+        CsrMatrix::from(&coo)
+    }
+
+    /// Assembles the matrix with entries `∫ B_i(z) V(z) B_j(z) dz` in CSR format.
+    ///
+    /// Available with the `projection` feature. Computes the upper support
+    /// band and mirrors off-diagonal entries without complex conjugation.
+    /// The resulting matrix is symmetric and has shape `(n_basis, n_basis)`.
+    ///
+    /// # Panics
+    ///
+    /// May panic if the basis order is zero.
+    #[cfg(feature = "projection")]
+    pub fn potential_matrix<V: Fn(T::Output) -> T::Output>(
+        &self,
+        quadrature: &GaussLegendre,
+        potential: V,
+    ) -> CsrMatrix<T::Output>
+    where
+        T::Output: std::fmt::Debug + std::ops::AddAssign + 'static,
+    {
+        let n = self.n_basis();
+        let mut coo = CooMatrix::<T::Output>::new(n, n);
+
+        for i in 0..n {
+            let end = i.saturating_add(self.order()).min(n);
+            for j in i..end {
+                let value = self.integrate_potential(i, j, &potential, quadrature);
+                coo.push(i, j, value);
+                if i != j {
+                    coo.push(j, i, value);
+                }
+            }
+        }
+
+        CsrMatrix::from(&coo)
     }
 
     /// Returns the number of basis functions.
