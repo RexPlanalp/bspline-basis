@@ -22,11 +22,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .transform(SharpEcs::new(5.0, FRAC_PI_4)?)
         .build()?;
 
-    println!("{:?}", knots.as_slice());
-
     let basis = BSplineBasis::new(n_basis, order, knots)?;
 
-    println!("{}", basis.b(15, 5.0));
+    let n_samples = 1_001;
+
+    let output = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("target/example-output/sharpecs_basis/basis.npz");
+
+    basis.dump(output, n_samples)?;
 
     Ok(())
 }

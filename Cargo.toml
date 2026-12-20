@@ -14,6 +14,14 @@ ndarray-npy = {version = "0.11.0", optional = true}
 [features]
 dumping = ["dep:ndarray", "dep:ndarray-npy"]
 
+[[example]]
+name = "real_basis"
+required-features = ["dumping"]
+
+[[example]]
+name = "sharpecs_basis"
+required-features = ["dumping"]
+
 [lints.rust]
 unreachable_pub = "deny"
 unused_qualifications = "warn"
