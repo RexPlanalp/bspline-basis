@@ -59,6 +59,78 @@ impl<T: Transformation> BSplineBasis<T> {
         crate::core::evaluation::db(i, self.knot_vector.map(x), self.knots(), self.degree())
     }
 
+    /// Writes sampled basis values and first derivatives to a NumPy `.npz` archive.
+    ///
+    /// Available with the `dumping` feature. Creates missing parent directories
+    /// and overwrites any existing file at `path`.
+    ///
+    /// The archive contains the following arrays:
+    ///
+    /// - `positions`: `n_samples` evenly spaced coordinates in the original,
+    ///   unmapped domain, including both endpoints when `n_samples >= 2`.
+    /// - `basis_values`: values with shape `(n_samples, n_basis)`, with samples
+    ///   as rows and basis functions as columns.
+    /// - `d_basis_values`: first derivatives with the same shape, taken with
+    ///   respect to the transformed coordinate, as in [`Self::db`].
+    /// - `knots`: transformed knot coordinates, including repetitions.
+    ///
+    /// Values and derivatives use the transformation's scalar type. Evaluation
+    /// at the final knot returns zero because knot intervals are half-open.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if creating directories or the output file fails, or
+    /// if writing or finalizing the archive fails.
+    ///
+    /// # Panics
+    ///
+    /// May panic if array dimensions overflow or basis evaluation panics
+    /// (for example, when the order is zero).
+    #[cfg(feature = "dumping")]
+    pub fn dump(
+        &self,
+        path: impl AsRef<std::path::Path>,
+        n_samples: usize,
+    ) -> Result<(), Box<dyn std::error::Error>>
+    where
+        T::Output: ndarray_npy::WritableElement,
+    {
+        use ndarray::{Array1, Array2};
+        use ndarray_npy::NpzWriter;
+
+        use std::fs::{self, File};
+
+        let path = path.as_ref();
+
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            fs::create_dir_all(parent)?;
+        }
+
+        let mut npz = NpzWriter::new(File::create(path)?);
+
+        let (start, end) = self.knot_vector.domain();
+        let positions = Array1::<f64>::linspace(start, end, n_samples);
+
+        let mut basis_values = Array2::<T::Output>::zeros((n_samples, self.n_basis));
+        let mut d_basis_values = Array2::<T::Output>::zeros((n_samples, self.n_basis));
+        for (sample_idx, &x) in positions.iter().enumerate() {
+            for i in 0..self.n_basis {
+                basis_values[[sample_idx, i]] = self.b(i, x);
+                d_basis_values[[sample_idx, i]] = self.db(i, x);
+            }
+        }
+
+        npz.add_array("positions", &positions)?;
+        npz.add_array("basis_values", &basis_values)?;
+        npz.add_array("d_basis_values", &d_basis_values)?;
+        npz.add_array("knots", &Array1::from_vec(self.knots().to_vec()))?;
+        npz.finish()?;
+
+        Ok(())
+    }
+
     /// Returns the number of basis functions.
     pub fn n_basis(&self) -> usize {
         self.n_basis
