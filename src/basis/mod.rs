@@ -278,6 +278,82 @@ impl<T: Transformation> BSplineBasis<T> {
         CsrMatrix::from(&coo)
     }
 
+    /// Projects `function` onto the basis by solving `S c = r`.
+    ///
+    /// Builds `S` with [`Self::overlap_matrix`] and integrates
+    /// `r_i = ∫ B_i(z) function(z) dz` with the supplied quadrature.
+    /// The function receives transformed coordinates; products use no
+    /// conjugation. Returns coefficients in basis-function order.
+    ///
+    /// Available with `projection`, which requires a system LP64 LAPACK
+    /// library. Uses a pivoted real or complex banded LU solve without
+    /// converting the overlap matrix to dense storage.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for oversized dimensions, non-finite data, or a failed
+    /// LAPACK solve (including a singular overlap matrix).
+    ///
+    /// # Panics
+    ///
+    /// May panic if basis order is zero or `function` panics.
+    #[cfg(feature = "projection")]
+    pub fn project<F: Fn(T::Output) -> T::Output>(
+        &self,
+        function: F,
+        quadrature: &GaussLegendre,
+    ) -> Result<Vec<T::Output>, crate::error::ProjectionError>
+    where
+        T::Output: crate::ProjectionScalar + std::fmt::Debug + std::ops::AddAssign + 'static,
+    {
+        use crate::{ProjectionScalar, error::ProjectionError};
+        use num_complex::ComplexFloat;
+
+        let n = self.n_basis();
+        let bandwidth = self.degree().min(n.saturating_sub(1));
+        let stride = bandwidth
+            .checked_mul(3)
+            .and_then(|v| v.checked_add(1))
+            .ok_or(ProjectionError::SizeOverflow)?;
+        let length = stride.checked_mul(n).ok_or(ProjectionError::SizeOverflow)?;
+        for dimension in [n, bandwidth, stride] {
+            i32::try_from(dimension).map_err(|_| ProjectionError::SizeOverflow)?;
+        }
+        let overlap = self.overlap_matrix(quadrature);
+        let mut storage = vec![<T::Output as From<f64>>::from(0.0); length];
+        for (row, col, &value) in overlap.triplet_iter() {
+            // LAPACK AB[kl + ku + row - col, col], reserving kl pivot rows.
+            let band_row = if row >= col {
+                2 * bandwidth + (row - col)
+            } else {
+                2 * bandwidth - (col - row)
+            };
+            storage[col * stride + band_row] = value;
+        }
+        let mut load = Vec::with_capacity(n);
+        for i in 0..n {
+            load.push(crate::core::integration::integrate(
+                i,
+                i,
+                self.knots(),
+                self.degree(),
+                quadrature.roots(),
+                quadrature.weights(),
+                |i, _, z, knots, degree| {
+                    crate::core::evaluation::b(i, z, knots, degree) * function(z)
+                },
+            ));
+        }
+        if load
+            .iter()
+            .any(|x| !x.re().is_finite() || !x.im().is_finite())
+        {
+            return Err(ProjectionError::NonFiniteValues);
+        }
+        T::Output::solve_banded(n, bandwidth, &mut storage, &mut load)?;
+        Ok(load)
+    }
+
     /// Assembles the matrix with entries `∫ B_i(z) V(z) B_j(z) dz` in CSR format.
     ///
     /// Available with the `projection` feature. Computes the upper support

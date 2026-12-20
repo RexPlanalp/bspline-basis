@@ -12,3 +12,6 @@ pub use basis::BSplineBasis;
 pub use core::scalar::BSplineScalar;
 pub use knot_vector::{Identity, KnotVector, KnotVectorSpacing, SharpEcs, Transformation};
 pub use quadrature::GaussLegendre;
+
+#[cfg(feature = "projection")]
+pub use core::scalar::ProjectionScalar;

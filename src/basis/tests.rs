@@ -191,3 +191,95 @@ fn complex_assembly_mirrors_without_conjugation() {
     let matrix = basis.overlap_matrix(&quadrature);
     assert!(matrix.get_entry(0, 1).unwrap().into_value().im.abs() > EPSILON);
 }
+
+#[cfg(feature = "projection")]
+#[test]
+fn real_projection_reproduces_quadratic_and_solves_overlap_system() {
+    let basis = basis(8, 3, Identity::new());
+    let quadrature = GaussLegendre::new(4).unwrap();
+    let function = |x| 1.0 + 2.0 * x + x * x;
+    let coefficients = basis.project(function, &quadrature).unwrap();
+    assert_eq!(coefficients.len(), basis.n_basis());
+    for x in [0.0, 0.1, 0.4, 0.9, 1.1, 1.9] {
+        let actual: f64 = coefficients
+            .iter()
+            .enumerate()
+            .map(|(i, c)| c * basis.b(i, x))
+            .sum();
+        assert_abs_diff_eq!(actual, function(x), epsilon = 1e-11);
+    }
+    let overlap = basis.overlap_matrix(&quadrature);
+    for i in 0..basis.n_basis() {
+        let actual: f64 = (0..basis.n_basis())
+            .map(|j| overlap.get_entry(i, j).unwrap().into_value() * coefficients[j])
+            .sum();
+        let expected = crate::core::integration::integrate(
+            i,
+            i,
+            basis.knots(),
+            basis.degree(),
+            quadrature.roots(),
+            quadrature.weights(),
+            |i, _, z, knots, degree| crate::core::evaluation::b(i, z, knots, degree) * function(z),
+        );
+        assert_abs_diff_eq!(actual, expected, epsilon = EPSILON);
+    }
+}
+
+#[cfg(feature = "projection")]
+#[test]
+fn complex_projection_reproduces_quadratic_across_ecs_cutoff() {
+    let basis = basis(8, 3, SharpEcs::new(1.0, FRAC_PI_4).unwrap());
+    let quadrature = GaussLegendre::new(4).unwrap();
+    let function = |z: Complex64| z * z + Complex64::new(1.0, 0.5);
+    let coefficients = basis.project(function, &quadrature).unwrap();
+    for x in [0.0, 0.2, 0.8, 1.1, 1.5, 1.9] {
+        let actual: Complex64 = coefficients
+            .iter()
+            .enumerate()
+            .map(|(i, c)| c * basis.b(i, x))
+            .sum();
+        let expected = function(basis.knot_vector.map(x));
+        assert!((actual - expected).norm() < 1e-11);
+    }
+}
+
+#[cfg(feature = "projection")]
+#[test]
+fn projection_handles_diagonal_degree_zero_system() {
+    let basis = basis(4, 1, Identity::new());
+    let quadrature = GaussLegendre::new(1).unwrap();
+    let coefficients = basis.project(|_| 3.0, &quadrature).unwrap();
+    for c in coefficients {
+        assert_abs_diff_eq!(c, 3.0, epsilon = EPSILON);
+    }
+}
+
+#[cfg(feature = "projection")]
+#[test]
+fn projection_reports_singular_overlap() {
+    use crate::error::ProjectionError;
+    let quadrature = GaussLegendre::new(1).unwrap();
+    let real = basis(2, 2, Identity::new());
+    assert!(
+        matches!(real.project(|_| 1.0, &quadrature), Err(ProjectionError::Lapack { routine: "DGBSV", info }) if info > 0)
+    );
+    let complex = basis(2, 2, SharpEcs::new(0.0, FRAC_PI_4).unwrap());
+    assert!(
+        matches!(complex.project(|_| Complex64::new(1.0, 0.0), &quadrature), Err(ProjectionError::Lapack { routine: "ZGBSV", info }) if info > 0)
+    );
+}
+
+#[cfg(feature = "projection")]
+#[test]
+fn projection_rejects_nonfinite_function_values() {
+    use crate::error::ProjectionError;
+    let basis = basis(2, 2, Identity::new());
+    let quadrature = GaussLegendre::new(2).unwrap();
+    for value in [f64::NAN, f64::INFINITY] {
+        assert!(matches!(
+            basis.project(|_| value, &quadrature),
+            Err(ProjectionError::NonFiniteValues)
+        ));
+    }
+}

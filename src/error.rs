@@ -86,3 +86,26 @@ pub enum QuadratureError {
         quad_order: usize,
     },
 }
+
+/// A failure while constructing or solving a function projection.
+#[cfg(feature = "projection")]
+#[derive(Debug, Error)]
+pub enum ProjectionError {
+    /// Matrix or buffer dimensions are incompatible.
+    #[error("Invalid projection matrix or buffer dimensions")]
+    InvalidDimensions,
+    /// Matrix storage exceeds the supported integer or allocation dimensions.
+    #[error("Projection dimensions exceed LAPACK limits")]
+    SizeOverflow,
+    /// The matrix, load vector, or solution contains a non-finite value.
+    #[error("Projection contains non-finite values")]
+    NonFiniteValues,
+    /// LAPACK reported a singular factor or an invalid argument.
+    #[error("LAPACK {routine} failed with INFO={info}")]
+    Lapack {
+        /// The routine that reported the failure.
+        routine: &'static str,
+        /// Positive for a singular factor, negative for an invalid argument.
+        info: i32,
+    },
+}
