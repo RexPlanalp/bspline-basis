@@ -2,8 +2,6 @@
 
 use thiserror::Error;
 
-use crate::KnotVector;
-
 /// An error produced by the B-spline basis library.
 #[derive(Debug, Error)]
 pub enum Error {
