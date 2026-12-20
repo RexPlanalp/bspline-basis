@@ -10,4 +10,5 @@ pub(crate) mod core;
 
 pub use basis::BSplineBasis;
 pub use core::scalar::BSplineScalar;
-pub use knot_vector::{Identity, KnotVector, SharpEcs, Transformation};
+pub use knot_vector::{Identity, KnotVector, SharpEcs, Transformation, KnotVectorSpacing};
+pub use quadrature::GaussLegendre;

@@ -4,7 +4,7 @@
 
 use bspline_basis::{
     BSplineBasis, KnotVector,
-    knot_vector::{Identity, KnotVectorSpacing},
+    Identity, KnotVectorSpacing, GaussLegendre
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -28,6 +28,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .join("target/example-output/sharpecs_basis/basis.npz");
 
     basis.dump(output, n_samples)?;
+
+    let quadrature = GaussLegendre::new(7)?;
+
+    basis.kinetic_matrix(&quadrature);
+    basis.overlap_matrix(&quadrature);
+    basis.potential_matrix(&quadrature, |x| 1.0 / x);
 
     Ok(())
 }

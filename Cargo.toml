@@ -19,11 +19,11 @@ projection = ["dep:nalgebra-sparse"]
 
 [[example]]
 name = "real_basis"
-required-features = ["dumping"]
+required-features = ["dumping", "projection"]
 
 [[example]]
 name = "sharpecs_basis"
-required-features = ["dumping"]
+required-features = ["dumping", "projection"]
 
 [lints.rust]
 unreachable_pub = "deny"
