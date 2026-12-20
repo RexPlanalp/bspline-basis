@@ -283,3 +283,58 @@ fn projection_rejects_nonfinite_function_values() {
         ));
     }
 }
+
+#[cfg(feature = "dumping")]
+#[test]
+fn expansion_dump_stores_complex_target_on_the_basis_grid() {
+    use ndarray::{Array1, Array2};
+    use ndarray_npy::NpzReader;
+    use std::fs::File;
+    let basis = basis(2, 2, SharpEcs::new(0.0, FRAC_PI_4).unwrap());
+    let coefficients = [Complex64::new(1.0, 0.5), Complex64::new(2.0, -1.0)];
+    let directory = std::env::temp_dir().join(format!(
+        "bspline-expansion-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    let expansion_path = directory.join("expansion.npz");
+    let basis_path = directory.join("basis.npz");
+    basis.dump(&basis_path, 5).unwrap();
+    basis
+        .dump_expansion(&expansion_path, &coefficients, |z| z * z, 5)
+        .unwrap();
+    let mut expansion = NpzReader::new(File::open(&expansion_path).unwrap()).unwrap();
+    assert_eq!(expansion.names().unwrap().len(), 3);
+    let stored: Array1<Complex64> = expansion.by_name("coefficients").unwrap();
+    assert_eq!(stored.as_slice().unwrap(), coefficients);
+    let positions: Array1<f64> = expansion.by_name("positions").unwrap();
+    let target: Array1<Complex64> = expansion.by_name("target_values").unwrap();
+    let mut dumped_basis = NpzReader::new(File::open(&basis_path).unwrap()).unwrap();
+    let basis_positions: Array1<f64> = dumped_basis.by_name("positions").unwrap();
+    let values: Array2<Complex64> = dumped_basis.by_name("basis_values").unwrap();
+    assert_eq!(positions, basis_positions);
+    assert_eq!(values.dim(), (5, 2));
+    for (&x, &actual) in positions.iter().zip(&target) {
+        let z = basis.knot_vector.map(x);
+        assert!((actual - z * z).norm() < EPSILON);
+    }
+    drop(expansion);
+    drop(dumped_basis);
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[cfg(feature = "dumping")]
+#[test]
+fn expansion_dump_rejects_invalid_arguments_before_writing() {
+    let basis = basis(2, 2, Identity::new());
+    let path = std::env::temp_dir().join(format!(
+        "bspline-invalid-expansion-{}.npz",
+        std::process::id()
+    ));
+    assert!(basis.dump_expansion(&path, &[1.0], |x| x, 5).is_err());
+    assert!(basis.dump_expansion(&path, &[1.0, 2.0], |x| x, 1).is_err());
+    assert!(!path.exists());
+}

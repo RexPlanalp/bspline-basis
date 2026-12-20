@@ -216,6 +216,70 @@ impl<T: Transformation> BSplineBasis<T> {
         Ok(())
     }
 
+    /// Saves expansion coefficients and a sampled target to a `NumPy` archive.
+    ///
+    /// Available with `dumping`. Writes `coefficients` with shape `(n_basis,)`,
+    /// and `positions` and `target_values` with shape `(n_samples,)`. The target
+    /// receives transformed coordinates. Positions use the original domain and
+    /// the same evenly spaced grid as [`Self::dump`] for the same sample count.
+    /// Basis samples are not included: dump the basis separately for plotting.
+    /// Creates missing parent directories and overwrites an existing file.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the coefficient count differs from `n_basis`, fewer
+    /// than two samples are requested, or directory creation or archive writing
+    /// fails.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `function` panics.
+    #[cfg(feature = "dumping")]
+    pub fn dump_expansion<F: Fn(T::Output) -> T::Output>(
+        &self,
+        path: impl AsRef<Path>,
+        coefficients: &[T::Output],
+        function: F,
+        n_samples: usize,
+    ) -> Result<(), Box<dyn std::error::Error>>
+    where
+        T::Output: ndarray_npy::WritableElement,
+    {
+        use ndarray::Array1;
+        use ndarray_npy::NpzWriter;
+        use std::{fs, io};
+
+        if coefficients.len() != self.n_basis() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "coefficient count must equal the number of basis functions",
+            )
+            .into());
+        }
+        if n_samples < 2 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "at least two target samples are required",
+            )
+            .into());
+        }
+        let (start, end) = self.knot_vector.domain();
+        let positions = Array1::<f64>::linspace(start, end, n_samples);
+        let target_values = positions.mapv(|x| function(self.knot_vector.map(x)));
+        let path = path.as_ref();
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            fs::create_dir_all(parent)?;
+        }
+        let mut npz = NpzWriter::new(fs::File::create(path)?);
+        npz.add_array("coefficients", &ndarray::ArrayView1::from(coefficients))?;
+        npz.add_array("positions", &positions)?;
+        npz.add_array("target_values", &target_values)?;
+        npz.finish()?;
+        Ok(())
+    }
+
     /// Assembles the matrix with entries `½ ∫ B_i′(z) B_j′(z) dz` in CSR format.
     ///
     /// Available with the `projection` feature. Computes the upper support
