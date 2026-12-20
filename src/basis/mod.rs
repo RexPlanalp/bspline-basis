@@ -1,6 +1,7 @@
 //! B-spline bases defined by a knot vector, basis count, and order.
 
 use crate::error::BSplineBasisError;
+use crate::quadrature::GaussLegendre;
 use crate::{KnotVector, Transformation};
 
 /// A B-spline basis with transformed knots and order equal to degree plus one.
@@ -59,7 +60,85 @@ impl<T: Transformation> BSplineBasis<T> {
         crate::core::evaluation::db(i, self.knot_vector.map(x), self.knots(), self.degree())
     }
 
-    /// Writes sampled basis values and first derivatives to a NumPy `.npz` archive.
+    /// Integrates the overlap element `∫ B_i(z) B_j(z) dz`.
+    ///
+    /// Uses the supplied quadrature rule on each nonempty knot span
+    /// within the shared support. Disjoint supports return zero. Products are
+    /// bilinear: neither basis function is complex-conjugated. Integration uses
+    /// the transformed coordinate measure `dz`.
+    ///
+    /// # Panics
+    ///
+    /// May panic if either basis index is out of range or the order is zero.
+    pub fn integrate_overlap(&self, i: usize, j: usize, quadrature: &GaussLegendre) -> T::Output {
+        crate::core::integration::integrate(
+            i,
+            j,
+            self.knots(),
+            self.degree(),
+            quadrature.roots(),
+            quadrature.weights(),
+            crate::core::integration::overlap_integrand,
+        )
+    }
+
+    /// Integrates the kinetic element `½ ∫ B_i′(z) B_j′(z) dz`.
+    ///
+    /// Derivatives are taken with respect to the transformed coordinate.
+    ///
+    /// Uses the supplied quadrature rule on each nonempty knot span
+    /// within the shared support. Disjoint supports return zero. Products are
+    /// bilinear: neither basis function is complex-conjugated. Integration uses
+    /// the transformed coordinate measure `dz`.
+    ///
+    /// # Panics
+    ///
+    /// May panic if either basis index is out of range or the order is zero.
+    pub fn integrate_kinetic(&self, i: usize, j: usize, quadrature: &GaussLegendre) -> T::Output {
+        crate::core::integration::integrate(
+            i,
+            j,
+            self.knots(),
+            self.degree(),
+            quadrature.roots(),
+            quadrature.weights(),
+            crate::core::integration::kinetic_integrand,
+        )
+    }
+
+    /// Integrates the potential element `∫ B_i(z) V(z) B_j(z) dz`.
+    ///
+    /// `potential` receives a transformed coordinate and returns a value of the
+    /// same scalar type. For complex scaling, it is evaluated on the complex
+    /// contour. It is not called on zero-width spans or for disjoint supports.
+    ///
+    /// Uses the supplied quadrature rule on each nonempty knot span
+    /// within the shared support. Disjoint supports return zero. Products are
+    /// bilinear: neither basis function is complex-conjugated. Integration uses
+    /// the transformed coordinate measure `dz`.
+    ///
+    /// # Panics
+    ///
+    /// May panic if either basis index is out of range or the order is zero.
+    pub fn integrate_potential<V: Fn(T::Output) -> T::Output>(
+        &self,
+        i: usize,
+        j: usize,
+        potential: V,
+        quadrature: &GaussLegendre,
+    ) -> T::Output {
+        crate::core::integration::integrate(
+            i,
+            j,
+            self.knots(),
+            self.degree(),
+            quadrature.roots(),
+            quadrature.weights(),
+            crate::core::integration::potential_integrand(potential),
+        )
+    }
+
+    /// Writes sampled basis values and first derivatives to a `NumPy` `.npz` archive.
     ///
     /// Available with the `dumping` feature. Creates missing parent directories
     /// and overwrites any existing file at `path`.
@@ -173,3 +252,6 @@ impl<T: Transformation> BSplineBasis<T> {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests;

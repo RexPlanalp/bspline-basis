@@ -75,3 +75,14 @@ pub enum BSplineBasisError {
         order: usize,
     },
 }
+
+/// Invalid parameters supplied when constructing a quadrature rule.
+#[derive(Debug, Error)]
+pub enum QuadratureError {
+    /// The requested Gauss-Legendre point count is zero.
+    #[error("Invalid Gauss-Legendre quadrature order ({quad_order}): must be positive")]
+    InvalidQuadOrder {
+        /// The rejected number of quadrature points per knot span.
+        quad_order: usize,
+    },
+}

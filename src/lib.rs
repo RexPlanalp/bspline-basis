@@ -4,6 +4,7 @@
 pub mod basis;
 pub mod error;
 pub mod knot_vector;
+pub mod quadrature;
 
 pub(crate) mod core;
 
