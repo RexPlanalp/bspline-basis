@@ -2,6 +2,8 @@
 name = "bspline-basis"
 version = "0.1.0"
 edition = "2024"
+description = "A b-spline basis library aimed at scientific computing"
+license = "MIT"
 
 [dependencies]
 bon = "3.11.0"
