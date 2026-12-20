@@ -209,7 +209,7 @@ mod tests {
         for degree in [16_usize, 17] {
             let mut knots = vec![0.0; degree + 1];
             knots.extend(vec![1.0; degree + 1]);
-            let p = degree as i32;
+            let p = i32::try_from(degree).unwrap();
             for x in [0.1_f64, 0.5, 0.9] {
                 assert_abs_diff_eq!(
                     b(0, x, &knots, degree),

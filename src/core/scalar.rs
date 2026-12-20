@@ -37,6 +37,7 @@ mod tests {
 mod projection {
     use super::BSplineScalar;
     use crate::error::ProjectionError;
+    use num_complex::ComplexFloat;
 
     mod sealed {
         pub trait Sealed {}
@@ -83,7 +84,6 @@ mod projection {
                     if load.len() != n || storage.len() != length || (n > 0 && bandwidth >= n) {
                         return Err(ProjectionError::InvalidDimensions);
                     }
-                    use num_complex::ComplexFloat;
                     if storage
                         .iter()
                         .chain(load.iter())

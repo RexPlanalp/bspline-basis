@@ -22,22 +22,22 @@ where
     let (lower, upper) = (max(i, j), min(i, j) + degree);
 
     for k in lower..=upper {
-        let (a, b) = (knots[k], knots[k + 1]);
+        let (span_start, span_end) = (knots[k], knots[k + 1]);
 
-        if a == b {
+        if span_start == span_end {
             continue;
         }
 
-        let half_b_minus_a = half * (b - a);
-        let half_b_plus_a = half * (b + a);
+        let half_b_minus_a = half * (span_end - span_start);
+        let half_b_plus_a = half * (span_end + span_start);
 
-        for (r, w) in roots.iter().zip(weights.iter()) {
-            let r = <S as From<f64>>::from(*r);
-            let w = <S as From<f64>>::from(*w) * half_b_minus_a;
+        for (root, weight) in roots.iter().zip(weights.iter()) {
+            let root = <S as From<f64>>::from(*root);
+            let weight = <S as From<f64>>::from(*weight) * half_b_minus_a;
 
-            let x = half_b_minus_a * r + half_b_plus_a;
+            let position = half_b_minus_a * root + half_b_plus_a;
 
-            result = result + w * integrand(i, j, x, knots, degree);
+            result = result + weight * integrand(i, j, position, knots, degree);
         }
     }
 
@@ -95,7 +95,7 @@ mod tests {
             assert!(weights.iter().all(|&w| w > 0.0));
             for power in 0..2 * n {
                 let actual = integrate(0, 0, &knots, 0, roots, weights, |_, _, x, _, _| {
-                    x.powi(power as i32)
+                    x.powi(i32::try_from(power).unwrap())
                 });
                 let expected = if power % 2 == 0 {
                     2.0 / (power + 1) as f64
