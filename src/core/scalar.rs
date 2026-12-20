@@ -9,10 +9,6 @@ pub trait BSplineScalar: ComplexFloat<Real = f64> + From<f64> {}
 
 impl<T> BSplineScalar for T where T: ComplexFloat<Real = f64> + From<f64> {}
 
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "Awaiting implementation of numerical methods.")
-)]
 pub(crate) fn scalar<T: BSplineScalar>(value: impl AsPrimitive<f64>) -> T {
     <T as From<f64>>::from(value.as_())
 }

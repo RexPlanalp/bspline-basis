@@ -14,10 +14,7 @@ pub use transformation::{Identity, SharpEcs, Transformation};
 /// A knot vector storing mapped coordinates and the original domain bounds.
 ///
 /// The transformation type determines whether mapped coordinates are real or complex.
-pub struct KnotVector<T>
-where
-    T: Transformation,
-{
+pub struct KnotVector<T: Transformation> {
     mapped_knots: Vec<T::Output>,
     domain: (f64, f64),
     transform: T,

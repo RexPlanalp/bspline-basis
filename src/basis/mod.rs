@@ -4,19 +4,13 @@ use crate::error::BSplineBasisError;
 use crate::{KnotVector, Transformation};
 
 /// A B-spline basis with transformed knots and order equal to degree plus one.
-pub struct BSplineBasis<T>
-where
-    T: Transformation,
-{
+pub struct BSplineBasis<T: Transformation> {
     n_basis: usize,
     order: usize,
     knot_vector: KnotVector<T>,
 }
 
-impl<T> BSplineBasis<T>
-where
-    T: Transformation,
-{
+impl<T: Transformation> BSplineBasis<T> {
     /// Constructs a basis from its number of basis functions, order, and knot vector.
     ///
     /// The knot count includes repetitions and must equal `n_basis + order`.
@@ -37,6 +31,32 @@ where
             order,
             knot_vector,
         })
+    }
+
+    /// Evaluates basis function `i` at the transformed coordinate of `x`.
+    ///
+    /// `x` is expressed in the original, unmapped domain. Knot intervals are
+    /// half-open, so evaluation at the final knot returns zero.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `i >= self.n_basis()` or the order is zero.
+    pub fn b(&self, i: usize, x: f64) -> T::Output {
+        crate::core::evaluation::b(i, self.knot_vector.map(x), self.knots(), self.degree())
+    }
+
+    /// Evaluates the first derivative of basis function `i` at the transformed
+    /// coordinate of `x`.
+    ///
+    /// `x` is expressed in the original, unmapped domain. The derivative is with
+    /// respect to the transformed coordinate; no transformation chain-rule
+    /// factor is applied. Degree-zero basis functions have zero derivative.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the order is zero. An out-of-range basis index may also panic.
+    pub fn db(&self, i: usize, x: f64) -> T::Output {
+        crate::core::evaluation::db(i, self.knot_vector.map(x), self.knots(), self.degree())
     }
 
     /// Returns the number of basis functions.
@@ -69,12 +89,12 @@ where
     ///
     /// Returns [`BSplineBasisError::InvalidBasis`] if the knot count does not
     /// equal `n_basis + order`.
-    pub fn validate(
+    fn validate(
         n_basis: usize,
         order: usize,
         knots: &[T::Output],
     ) -> Result<(), BSplineBasisError> {
-        if !(knots.len() == n_basis + order) {
+        if knots.len() != n_basis + order {
             return Err(BSplineBasisError::InvalidBasis { n_basis, order });
         }
 
