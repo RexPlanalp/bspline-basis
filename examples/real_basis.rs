@@ -2,10 +2,7 @@
 //!
 //! Run with `cargo run --example real_basis`.
 
-use bspline_basis::{
-    BSplineBasis, KnotVector,
-    Identity, KnotVectorSpacing, GaussLegendre
-};
+use bspline_basis::{BSplineBasis, GaussLegendre, Identity, KnotVector, KnotVectorSpacing};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let n_basis = 30_usize;

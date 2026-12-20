@@ -4,11 +4,7 @@
 
 use std::f64::consts::FRAC_PI_4;
 
-use bspline_basis::{
-    BSplineBasis, KnotVector,
-    KnotVectorSpacing, SharpEcs,
-    GaussLegendre
-};
+use bspline_basis::{BSplineBasis, GaussLegendre, KnotVector, KnotVectorSpacing, SharpEcs};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let n_basis = 30_usize;
