@@ -1,6 +1,7 @@
 //! A generic B-spline basis library for scientific computing,
 //! supporting real and complex floating point arithmetic.
 
+pub mod basis;
 pub mod error;
 pub mod knot_vector;
 

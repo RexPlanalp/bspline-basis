@@ -62,3 +62,16 @@ pub enum KnotVectorError {
         multiplicity: usize,
     },
 }
+
+/// Invalid parameters supplied when constructing a B-spline basis.
+#[derive(Debug, Error)]
+pub enum BSplineBasisError {
+    /// The knot count does not equal the basis count plus the order.
+    #[error("Invalid n_basis ({n_basis}) and order ({order}) for given knot vector")]
+    InvalidBasis {
+        /// The requested number of basis functions.
+        n_basis: usize,
+        /// The requested spline order (polynomial degree plus one).
+        order: usize,
+    },
+}

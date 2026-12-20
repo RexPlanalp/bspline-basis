@@ -85,7 +85,7 @@ impl<T: Transformation> KnotVector<T> {
         spacing: KnotVectorSpacing,
         mut transform: T,
     ) -> Result<Self, KnotVectorError> {
-        Self::validate_common(start, end, n_knots, multiplicity)?;
+        Self::validate(start, end, n_knots, multiplicity)?;
 
         let n_internal_knots = n_knots - 2 * (multiplicity - 1);
 
@@ -113,7 +113,7 @@ impl<T: Transformation> KnotVector<T> {
         })
     }
 
-    fn validate_common(
+    fn validate(
         start: f64,
         end: f64,
         n_knots: usize,
